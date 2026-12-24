@@ -1,4 +1,4 @@
-// GeoBluff - Main JavaScript
+// Oh 15% ! - Main JavaScript
 
 const POLL_INTERVAL_MS = 1000;
 const CATEGORY_SETS = {

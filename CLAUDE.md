@@ -1,4 +1,4 @@
-# CLAUDE.md - Instructions pour GeoBluff
+# CLAUDE.md - Instructions pour Oh 15% !
 
 ## Philosophie
 Ce projet doit rester SIMPLE. Privilégier toujours la solution la plus directe.

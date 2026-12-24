@@ -1,4 +1,4 @@
-"""FastAPI app for GeoBluff."""
+"""FastAPI app for Oh 15% !"""
 import socket
 from pathlib import Path
 from typing import Optional
@@ -15,7 +15,7 @@ RULES_FILES = {
     "en": Path(__file__).parent / "rules_en.md"
 }
 
-app = FastAPI(title="GeoBluff")
+app = FastAPI(title="Oh 15% !")
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")

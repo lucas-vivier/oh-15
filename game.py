@@ -1,4 +1,4 @@
-"""Game logic for GeoBluff (geography and history themes)."""
+"""Game logic for Oh 15% ! (geography and history themes)."""
 import json
 import random
 import time

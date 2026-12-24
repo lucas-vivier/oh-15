@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script pour générer countries.json pour GeoBluff.
+Script pour générer countries.json pour Oh 15% !.
 Combine REST Countries API et World Bank API.
 
 Usage:
@@ -199,7 +199,7 @@ def load_categories_config(config_path: Path) -> dict:
 
 def generate_countries_json(output: str = "countries.json"):
     """Génère le fichier countries.json."""
-    print("🌍 Génération de countries.json pour GeoBluff\n")
+    print("🌍 Génération de countries.json pour Oh 15% !\n")
     min_coverage = 150
     
     config_path = Path(__file__).parent / "categories_config.json"
@@ -314,7 +314,7 @@ def show_categories():
     categories = config.get("categories", DEFAULT_CATEGORIES)
     enabled = config.get("enabled_categories") or [c["id"] for c in categories]
     category_map = {c["id"]: c for c in categories if c["id"] in enabled}
-    print("\n📊 Catégories disponibles pour GeoBluff:")
+    print("\n📊 Catégories disponibles pour Oh 15% !:")
     for cat_id in enabled:
         label = category_map.get(cat_id, {}).get("label", cat_id)
         print(f"   - {cat_id} : {label}")

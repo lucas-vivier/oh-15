@@ -1,4 +1,4 @@
-# GeoBluff
+# Oh 15% !
 
 A bluffing card game for two teams. Sort countries by population, area, latitude... or historical events by date, and call the bluff when the other team gets it wrong. In French and English.
 
