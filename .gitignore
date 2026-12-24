@@ -37,8 +37,6 @@ env/
 .DS_Store
 Thumbs.db
 
-# Test files (optional - keep for development)
-# countries_test.json
 
 # Environment variables
 .env

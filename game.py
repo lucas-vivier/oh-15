@@ -5,9 +5,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-# Use countries.json for production, fallback to countries_test.json if needed
 COUNTRIES_FILE = Path(__file__).parent / "countries.json"
-FALLBACK_COUNTRIES_FILE = Path(__file__).parent / "countries_test.json"
 
 DEFAULT_CATEGORIES = [
     {"id": "population", "label": "Population"},
@@ -248,18 +246,8 @@ def clear_message(game_state):
 
 def load_countries():
     """Load countries from JSON file."""
-    primary = COUNTRIES_FILE if COUNTRIES_FILE.exists() else None
-    fallback = FALLBACK_COUNTRIES_FILE if FALLBACK_COUNTRIES_FILE.exists() else None
-
-    for path in [primary, fallback]:
-        if path is None:
-            continue
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        if data and {"name", "capital", "flag"}.issubset(data[0].keys()):
-            return data
-
-    return []
+    with open(COUNTRIES_FILE, encoding="utf-8") as f:
+        return json.load(f)
 
 def load_events():
     """Load historical events from JSON file."""
