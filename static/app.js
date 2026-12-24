@@ -14,6 +14,7 @@ let myTeam = null;           // Online only: the team played on this phone
 let otherPresent = false;    // Online only: is the other phone connected?
 let opponentVisible = false;
 let pollInterval = null;
+let lastRevealed = null;     // Index of the card to flip
 let theme = localStorage.getItem('theme') === 'history' ? 'history' : 'geo';
 let currentLanguage = localStorage.getItem('language')
     || ((navigator.language || '').startsWith('en') ? 'en' : 'fr');
@@ -61,7 +62,7 @@ const translations = {
         card_left: '1 carte',
         your_turn: 'Équipe {team} : choisissez une carte',
         your_turn_bluff: 'Équipe {team} : posez une carte ou criez au bluff',
-        place_card: 'Touchez une flèche pour déplacer la carte',
+        place_card: 'Touchez un + pour déplacer la carte',
         waiting_turn: 'L\'équipe {team} joue…',
         waiting_answer: 'L\'équipe {team} répond à la question finale…',
         waiting_decision: 'L\'équipe {team} décide si la réponse est acceptée…',
@@ -129,7 +130,7 @@ const translations = {
         card_left: '1 card',
         your_turn: 'Team {team}: pick a card',
         your_turn_bluff: 'Team {team}: play a card or call the bluff',
-        place_card: 'Tap an arrow to move the card',
+        place_card: 'Tap a + to move the card',
         waiting_turn: 'Team {team} is playing…',
         waiting_answer: 'Team {team} is answering the final question…',
         waiting_decision: 'Team {team} is deciding whether to accept the answer…',
@@ -487,7 +488,7 @@ function formatValue(value, category) {
     return value.toString();
 }
 
-function createCard(card, { onClick = null, showDetails = false, className = '' } = {}) {
+function createCard(card, { onClick = null, showDetails = false, hiddenValue = false, className = '' } = {}) {
     const div = document.createElement(onClick ? 'button' : 'div');
     div.className = `card ${className}`;
     if (card.is_reference) div.classList.add('reference');
@@ -500,8 +501,10 @@ function createCard(card, { onClick = null, showDetails = false, className = '' 
         div.appendChild(el);
         return el;
     };
-    addLine('span', 'flag', card.flag);
+    // Event icons say nothing useful, so history cards only show their title
+    if (gameState.theme === 'geo') addLine('span', 'flag', card.flag);
     addLine('span', 'name', card.name);
+    if (hiddenValue && card.value === undefined) addLine('span', 'value', '?');
     if (card.value !== undefined) {
         div.classList.add('revealed');
         const text = gameState.theme === 'history' ? card.value : formatValue(card.value, gameState.category);
@@ -517,10 +520,15 @@ function createCard(card, { onClick = null, showDetails = false, className = '' 
     return div;
 }
 
+async function revealCard(index) {
+    lastRevealed = index;
+    await act('reveal-card', { index });
+}
+
 function createSlot(index) {
     const slot = document.createElement('button');
     slot.className = 'slot';
-    slot.textContent = '↓';
+    slot.textContent = '+';
     slot.addEventListener('click', () => act('set-position', { position: index }));
     return slot;
 }
@@ -532,13 +540,15 @@ function renderBoard(canPlay) {
 
     const elements = board.map((card, index) => createCard(card, {
         showDetails,
-        className: revealing && !card.revealed ? 'to-reveal' : '',
-        onClick: revealing && !card.revealed ? () => act('reveal-card', { index }) : null
+        hiddenValue: true,
+        className: revealing && !card.revealed ? 'to-reveal' : index === lastRevealed ? 'flip' : '',
+        onClick: revealing && !card.revealed ? () => revealCard(index) : null
     }));
+    lastRevealed = null;
 
     if (phase === 'placing') {
         const slots = board.concat(null).map((_, i) => {
-            if (i === position) return createCard(pending, { className: 'pending' });
+            if (i === position) return createCard(pending, { hiddenValue: true, className: 'pending' });
             return canPlay ? createSlot(i) : null;
         });
         const mixed = slots.flatMap((slot, i) => [slot, elements[i]]).filter(Boolean);
@@ -550,8 +560,8 @@ function renderBoard(canPlay) {
 
     const axis = gameState.theme === 'history' ? '_history'
         : ['north_south', 'east_west'].includes(gameState.category) ? `_${gameState.category}` : '';
-    $('axis-low').textContent = `← ${t(`low${axis}`)}`;
-    $('axis-high').textContent = `${t(`high${axis}`)} →`;
+    $('axis-low').textContent = t(`low${axis}`);
+    $('axis-high').textContent = t(`high${axis}`);
 }
 
 function renderOpponent(team) {
@@ -559,13 +569,21 @@ function renderOpponent(team) {
     const count = cards.length === 1 ? t('card_left') : t('cards_left', { n: cards.length });
     // On two phones, the opponent's hand stays on their phone
     const canShow = !isOnline;
-    $('opponent-btn').textContent = `${t('team', { team })} · ${count}${canShow ? (opponentVisible ? ' ▴' : ' ▾') : ''}`;
+    const name = document.createElement('b');
+    name.textContent = t('team', { team });
+    const backs = document.createElement('span');
+    backs.className = 'card-backs';
+    backs.append(...cards.map(() => document.createElement('i')));
+    const total = document.createElement('span');
+    total.textContent = count;
+    $('opponent-btn').replaceChildren(name, backs, total);
+    $('opponent-btn').setAttribute('aria-expanded', canShow && opponentVisible);
     $('opponent-btn').disabled = !canShow;
     $('opponent-btn').dataset.team = team;
     $('opponent-cards').classList.toggle('hidden', !canShow || !opponentVisible);
     $('opponent-cards').replaceChildren(...cards.map((card) => {
         const chip = document.createElement('span');
-        chip.textContent = `${card.flag} ${card.name}`;
+        chip.textContent = gameState.theme === 'geo' ? `${card.flag} ${card.name}` : card.name;
         return chip;
     }));
 }
@@ -593,7 +611,7 @@ function renderModals() {
     questionModal.classList.toggle('hidden', !asking);
     if (asking) {
         $('question-title').textContent = t(`question_${gameTheme}`, { team: finalPlayer });
-        $('question-card').textContent = `${card.flag} ${card.name}`;
+        $('question-card').textContent = gameTheme === 'geo' ? `${card.flag} ${card.name}` : card.name;
         $('question-input').focus();
     }
 
