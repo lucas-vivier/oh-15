@@ -1,47 +1,25 @@
 # GeoBluff
 
-A geography-themed bluffing card game where two teams compete to get rid of their cards by placing them in order based on country statistics (configurable categories).
+A bluffing card game for two teams. Sort countries by population, area, latitude... or historical events by date, and call the bluff when the other team gets it wrong. In French and English.
 
-## Game Rules
-
-**Objective:** Be the first team to get rid of all your cards.
-
-### How to Play
-
-1. A random category is chosen from the configured list
-2. A reference card is placed in the center
-3. Players take turns placing cards on the board
-4. Cards must be ordered from lowest value (left) to highest value (right)
-5. You can bluff by placing a card in the wrong position!
-
-### Calling a Bluff
-
-- If you think the order is wrong, call "BLUFF!"
-- All cards are revealed
-- If the order was correct: you draw 2 new cards
-- If the order was wrong: your opponent draws 2 new cards
-- A new round begins with a new category
-
-### Winning
-
-- When you place your last card, you must name its capital
-- Correct answer = Victory!
-- Your opponent can accept close answers (e.g., "Pekin" instead of "Beijing")
-- Wrong answer refused = you draw 2 new cards
+The full rules are in [rules_en.md](rules_en.md).
 
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
 ## Running the Game
 
 ```bash
-uvicorn main:app --reload
+.venv/bin/uvicorn main:app --host 0.0.0.0
 ```
 
 Then open http://localhost:8000
+
+**On two phones:** both phones must be on the same Wi-Fi as the computer. Choose "Play on two phones": the game shows the address to open on the other phone and a 4-letter code. If the page does not open, check that the computer's firewall accepts incoming connections.
 
 ## Data Generation
 
@@ -63,6 +41,7 @@ geobluff/
 ├── main.py              # FastAPI app and routes
 ├── game.py              # Game logic
 ├── countries.json       # Country data
+├── events.json          # Historical events
 ├── generate_countries.py # Script to generate country data
 ├── static/
 │   ├── style.css
@@ -82,3 +61,4 @@ geobluff/
 
 - Country information: [REST Countries API](https://restcountries.com/)
 - Statistics: World Bank 2023
+- Historical events: Wikipedia

@@ -21,27 +21,26 @@ Ce projet doit rester SIMPLE. Privilégier toujours la solution la plus directe.
 ### Backend
 - FastAPI avec le minimum de routes nécessaires
 - État du jeu en mémoire (dict Python), pas de base de données
-- Une seule partie à la fois (MVP)
+- Une partie = un code de 4 lettres
 
 ### Fichiers
 - Éviter de multiplier les fichiers inutilement
 - Tout le JS dans un seul fichier app.js
 - Tout le CSS dans un seul fichier style.css
 
-### Données pays
-- Un seul fichier countries.json
+### Données
+- Géographie : countries.json, histoire : events.json
 - Utiliser les emoji drapeaux (ex: 🇫🇷) plutôt que des images
 
 ### UX
 - Maximum 2 clics pour toute action
 - Textes courts sur les boutons
 - Feedback visuel immédiat (couleurs, animations légères)
-- Pas de modales sauf pour la saisie de capitale
+- Modales seulement pour la question finale, la fin de partie, l'invitation et les règles
 
 ### Ce qu'on NE fait PAS dans le MVP
 - Pas de compte utilisateur
 - Pas de sauvegarde de parties
-- Pas de multijoueur en réseau
 - Pas de sons
 - Pas de scores/classements
 - Pas de paramètres personnalisables
@@ -52,7 +51,7 @@ Ce projet doit rester SIMPLE. Privilégier toujours la solution la plus directe.
 pip install -r requirements.txt
 
 # Lancement
-uvicorn main:app --reload
+uvicorn main:app --reload --host 0.0.0.0
 
 # Test
 ouvrir http://localhost:8000
@@ -64,6 +63,7 @@ geobluff/
 ├── main.py           # App FastAPI + routes
 ├── game.py           # Logique du jeu
 ├── countries.json    # Données pays
+├── events.json       # Événements historiques
 ├── static/
 │   ├── style.css
 │   └── app.js

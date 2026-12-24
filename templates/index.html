@@ -2,185 +2,133 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GeoBluff</title>
-    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
-    <div id="app">
-        <!-- Start screen -->
-        <div id="start-screen" class="screen">
-            <button id="language-btn-start" class="icon-btn language-btn start-language-btn" title="Passer en anglais">🇬🇧</button>
-            <h1>🌍 GeoBluff</h1>
-            <p class="subtitle" data-i18n="subtitle">Jeu de géographie pour deux équipes</p>
-            <p data-i18n="start_description">Placez vos cartes du plus grand au plus petit et appelez le bluff au bon moment.</p>
-            <div class="mode-chooser">
-                <p class="mode-chooser-title" data-i18n="mode_title">Mode de jeu</p>
-                <select id="play-mode-select" class="mode-select">
-                    <option value="local" data-i18n="mode_local">Passer le téléphone</option>
-                    <option value="online" data-i18n="mode_online">En ligne (en cours)</option>
-                </select>
-            </div>
-            <div class="category-chooser">
-                <p class="category-chooser-title" data-i18n="category_mode_title">Mode de catégories</p>
-                <select id="category-set-select" class="category-select">
-                    <option value="basic" data-i18n="category_set_basic" selected>Basique</option>
-                    <option value="economics" data-i18n="category_set_economics">Économie</option>
-                    <option value="energy" data-i18n="category_set_energy">Énergie</option>
-                    <option value="fun" data-i18n="category_set_fun">Advanced</option>
-                </select>
-                <div id="category-set-desc" class="category-desc" data-i18n="category_set_basic_desc">
-                    Population, superficie, nord/sud, est/ouest
-                </div>
-            </div>
-            <div class="cards-selector">
-                <label for="cards-count" data-i18n="cards_label">Cartes par équipe :</label>
-                <select id="cards-count">
-                    <option value="3">3</option>
-                    <option value="5" selected>5</option>
-                    <option value="7">7</option>
-                </select>
-            </div>
-            <button id="start-btn" class="btn-primary" data-i18n="start_button">Nouvelle Partie</button>
+    <!-- Start screen -->
+    <main id="start-screen" class="screen">
+        <button id="language-btn" class="icon-btn"></button>
+        <h1>GeoBluff</h1>
+        <p class="subtitle" data-i18n="subtitle"></p>
+
+        <div class="theme-chooser">
+            <button class="theme-btn" data-theme="geo"><span>🌍</span><b data-i18n="theme_geo"></b></button>
+            <button class="theme-btn" data-theme="history"><span>⏳</span><b data-i18n="theme_history"></b></button>
         </div>
 
-        <!-- Game screen -->
-        <div id="game-screen" class="screen hidden">
-            <!-- Top bar: category + controls -->
-            <div class="top-bar">
-                <div class="category-header">
-                    <span id="category-name" class="category-label"></span>
-                    <button id="change-category-btn" class="btn-change-category" data-i18n-title="change_category_title" title="Changer de catégorie">🔄</button>
-                </div>
-                <div class="top-controls">
-                    <div id="presence-indicator" class="presence-indicator waiting" aria-live="polite">
-                        <span class="presence-dot"></span>
-                        <span id="presence-text">En attente d'un adversaire</span>
-                    </div>
-                    <button id="toggle-opponent-btn" class="icon-btn" data-i18n-title="toggle_opponent_title" title="Masquer/afficher adversaire">👁️</button>
-                    <button id="language-btn" class="icon-btn language-btn" title="Passer en anglais">🇬🇧</button>
-                    <button id="home-btn" class="icon-btn" data-i18n-title="home_title" title="Retour au menu">🏠</button>
-                    <button id="restart-game-btn" class="icon-btn" data-i18n-title="restart_title" title="Recommencer">⟲</button>
-                    <button id="tutorial-btn" class="icon-btn" data-i18n-title="tutorial_title" title="Tutoriel">📖</button>
-                    <button id="rules-btn" class="icon-btn" data-i18n-title="rules_title" title="Règles">?</button>
-                </div>
-            </div>
+        <label class="field">
+            <span id="category-set-label"></span>
+            <select id="category-set-select"></select>
+        </label>
+        <p id="category-set-desc" class="hint"></p>
+        <label class="field">
+            <span data-i18n="cards_label"></span>
+            <select id="cards-count">
+                <option>3</option>
+                <option selected>5</option>
+                <option>7</option>
+            </select>
+        </label>
 
-            <!-- Player 2 area (opponent, top) - no label needed -->
-            <div class="player-area player2-area">
-                <div id="player2-cards" class="cards-container opponent-cards"></div>
-                <div class="player-label" data-i18n="team_2_label">équipe 2</div>
-            </div>
+        <button id="start-btn" class="btn btn-primary" data-i18n="start_button"></button>
+        <button id="start-online-btn" class="btn btn-secondary" data-i18n="start_online_button"></button>
+        <form id="join-form">
+            <input id="join-input" maxlength="4" autocomplete="off" autocapitalize="characters" data-i18n-placeholder="join_placeholder" data-i18n-label="join_placeholder">
+            <button class="btn btn-secondary" data-i18n="join_button"></button>
+        </form>
+        <p id="start-message" class="hint" role="status"></p>
+    </main>
 
-            <!-- Board area -->
-            <div id="board-area">
-                <div class="board-wrapper">
-                    <div class="board-indicator minus">
-                        <span class="icon">-</span>
-                        <span class="label">Petit</span>
-                    </div>
-                    <div id="board-cards" class="cards-container board-cards"></div>
-                    <div class="board-indicator plus">
-                        <span class="icon">+</span>
-                        <span class="label">Grand</span>
-                    </div>
-                </div>
-                <div id="last-capital" class="last-capital"></div>
-            </div>
+    <!-- Game screen -->
+    <main id="game-screen" class="screen hidden">
+        <header class="top-bar">
+            <h2 id="category-name"></h2>
+            <button id="change-category-btn" class="icon-btn" data-i18n-label="change_category_title">🔄</button>
+            <span class="spacer"></span>
+            <button id="online-btn" class="online-btn hidden"></button>
+            <button id="home-btn" class="icon-btn" data-i18n-label="home_title">🏠</button>
+            <button id="rules-btn" class="icon-btn" data-i18n-label="rules_title">?</button>
+        </header>
 
-            <!-- Player 1 area (current, bottom) -->
-            <div class="player-area player1-area">
-                <div id="player1-cards" class="cards-container active-cards"></div>
-                <div class="player-label" data-i18n="team_1_label">équipe 1</div>
-            </div>
+        <section class="opponent">
+            <button id="opponent-btn"></button>
+            <div id="opponent-cards" class="hidden"></div>
+        </section>
 
-            <!-- Bluff button - standalone -->
-            <button id="bluff-btn" class="btn-danger bluff-standalone" data-i18n="bluff_button" data-i18n-title="bluff_title" title="Posez d'abord une carte">BLUFF !</button>
+        <section id="board-area">
+            <div class="board-axis"><span id="axis-low"></span><span id="axis-high"></span></div>
+            <div id="board-cards"></div>
+        </section>
 
-            <!-- Action bar - placing phase -->
-            <div id="placing-bar" class="hidden">
-                <button id="cancel-btn" class="btn-secondary" data-i18n="cancel_button">Annuler</button>
-                <span class="placing-hint" data-i18n="placing_hint">Cliquez entre les cartes</span>
-                <button id="validate-btn" class="btn-primary" data-i18n="validate_button">Valider</button>
-            </div>
+        <p id="status" role="status"></p>
 
-            <!-- Action bar - bluff result phase -->
-            <div id="bluff-result-bar" class="hidden">
-                <span id="bluff-result-message" class="bluff-result-text"></span>
-                <button id="continue-btn" class="btn-primary" data-i18n="continue_button">Continuer</button>
-            </div>
+        <section id="hand-area">
+            <h3 id="hand-label"></h3>
+            <div id="hand-cards"></div>
+        </section>
 
-            <!-- Message area -->
-            <div id="message-area" class="hidden"></div>
-        </div>
+        <footer class="action-bar">
+            <button id="bluff-btn" class="btn btn-danger" data-i18n="bluff_button"></button>
+            <button id="cancel-btn" class="btn btn-secondary" data-i18n="cancel_button"></button>
+            <button id="validate-btn" class="btn btn-primary" data-i18n="validate_button"></button>
+            <button id="continue-btn" class="btn btn-primary" data-i18n="continue_button"></button>
+        </footer>
+    </main>
 
-        <!-- Capital modal -->
-        <div id="capital-modal" class="modal hidden">
-            <div class="modal-content">
-                <h2 data-i18n="capital_prompt">Entrez la capitale</h2>
-                <p id="capital-country"></p>
-                <input type="text" id="capital-input" data-i18n-placeholder="capital_placeholder" placeholder="Capitale...">
-                <div class="capital-buttons">
-                    <button id="capital-skip" class="btn-secondary" data-i18n="dont_know_button">Je ne sais pas</button>
-                    <button id="capital-submit" class="btn-primary" data-i18n="validate_button">Valider</button>
-                </div>
-            </div>
-        </div>
+    <!-- Final question: capital or year -->
+    <div id="question-modal" class="modal hidden">
+        <form id="question-form" class="modal-content">
+            <h2 id="question-title"></h2>
+            <p id="question-card"></p>
+            <input id="question-input" autocomplete="off">
+            <button class="btn btn-primary" data-i18n="validate_button"></button>
+            <button type="button" id="question-skip" class="btn btn-secondary" data-i18n="dont_know_button"></button>
+        </form>
+    </div>
 
-        <!-- Game over modal -->
-        <div id="gameover-modal" class="modal hidden">
-            <div class="modal-content">
-                <h2 id="winner-text"></h2>
-                <p id="gameover-message"></p>
-                <button id="restart-btn" class="btn-primary" data-i18n="replay_button">Rejouer</button>
-            </div>
-        </div>
-
-        <!-- Capital validation modal -->
-        <div id="capital-validation-modal" class="modal hidden">
-            <div class="modal-content">
-                <h2 data-i18n="capital_validation_title">Validation de la capitale</h2>
-                <p id="capital-validation-text"></p>
-                <div class="validation-buttons">
-                    <button id="capital-accept-btn" class="btn-primary" data-i18n="accept_button">Accepter</button>
-                    <button id="capital-refuse-btn" class="btn-danger" data-i18n="refuse_button">Refuser</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rules modal -->
-        <div id="rules-modal" class="modal hidden">
-            <div class="modal-content rules-modal-content">
-                <h2 data-i18n="rules_title_text">Regles du jeu</h2>
-                <div id="rules-content" class="rules-text"></div>
-                <button id="close-rules-btn" class="btn-primary" data-i18n="close_rules_button">Compris !</button>
-            </div>
-        </div>
-
-        <!-- Invite link modal -->
-        <div id="invite-modal" class="modal hidden">
-            <div class="modal-content invite-modal-content">
-                <h2 data-i18n="invite_title">Inviter un joueur</h2>
-                <p data-i18n="invite_description">Copiez ce lien et partagez-le.</p>
-                <input type="text" id="invite-link-input" readonly>
-                <div class="invite-buttons">
-                    <button id="invite-copy-btn" class="btn-primary" data-i18n="invite_copy">Copier le lien</button>
-                    <button id="invite-close-btn" class="btn-secondary" data-i18n="invite_close">Fermer</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tutorial walkthrough -->
-        <div id="tutorial-overlay" class="tutorial hidden">
-            <div class="tutorial-highlight"></div>
-            <div class="tutorial-tooltip">
-                <p id="tutorial-text"></p>
-                <div id="tutorial-progress" class="tutorial-progress"></div>
-                <button id="tutorial-next" class="btn-primary" data-i18n="tutorial_next">Suivant</button>
-            </div>
+    <!-- The opponent accepts or refuses a wrong capital -->
+    <div id="decision-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="decision-title"></h2>
+            <p id="decision-text"></p>
+            <button id="accept-btn" class="btn btn-primary" data-i18n="accept_button"></button>
+            <button id="refuse-btn" class="btn btn-danger" data-i18n="refuse_button"></button>
         </div>
     </div>
 
-    <script src="/static/app.js"></script>
+    <!-- Game over -->
+    <div id="gameover-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="winner-text"></h2>
+            <p id="gameover-message"></p>
+            <button id="restart-btn" class="btn btn-primary" data-i18n="replay_button"></button>
+            <button id="gameover-home-btn" class="btn btn-secondary" data-i18n="home_title"></button>
+        </div>
+    </div>
+
+    <!-- Invitation to play on a second phone -->
+    <div id="invite-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 data-i18n="invite_title"></h2>
+            <p data-i18n="invite_open"></p>
+            <p id="invite-address" class="invite-address"></p>
+            <p data-i18n="invite_code"></p>
+            <p id="invite-code" class="invite-code"></p>
+            <button id="invite-copy-btn" class="btn btn-secondary" data-i18n="invite_copy"></button>
+            <button id="invite-close-btn" class="btn btn-primary" data-i18n="close_button"></button>
+        </div>
+    </div>
+
+    <!-- Rules -->
+    <div id="rules-modal" class="modal hidden">
+        <div class="modal-content">
+            <div id="rules-content"></div>
+            <button id="close-rules-btn" class="btn btn-primary" data-i18n="close_button"></button>
+        </div>
+    </div>
+
+    <script src="/static/app.js?v=3"></script>
 </body>
 </html>

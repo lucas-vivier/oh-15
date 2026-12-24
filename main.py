@@ -1,7 +1,8 @@
 """FastAPI app for GeoBluff."""
+import socket
 from pathlib import Path
 from typing import Optional
-from fastapi import FastAPI, Request, Body
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -35,9 +36,8 @@ class BluffRequest(BaseModel):
     player: int
 
 
-class CapitalRequest(BaseModel):
+class AnswerRequest(BaseModel):
     game_id: str
-    player: int
     answer: str
 
 
@@ -57,7 +57,9 @@ class RevealCardRequest(BaseModel):
 
 
 class NewGameRequest(BaseModel):
-    cards_per_player: int = 7
+    cards_per_player: int = 5
+    theme: str = "geo"
+    client_id: Optional[str] = None
     language: Optional[str] = None
     game_id: Optional[str] = None
     category_set: Optional[str] = None
@@ -90,14 +92,22 @@ async def get_rules(lang: Optional[str] = None):
     return PlainTextResponse(fallback)
 
 
+@app.get("/api/network-address")
+async def network_address():
+    """Address of this computer on the local network, to invite another phone."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("10.255.255.255", 1))  # Nothing is sent, this only picks the network card
+            return {"address": s.getsockname()[0]}
+        except OSError:
+            return {"address": None}
+
+
 @app.post("/api/new-game")
-async def new_game(req: Optional[NewGameRequest] = Body(default=None)):
+async def new_game(req: NewGameRequest):
     """Start a new game."""
-    cards = req.cards_per_player if req else 7
-    language = req.language if req else None
-    game_id = req.game_id if req else None
-    category_set = req.category_set if req else None
-    return game.new_game(cards, language=language, game_id=game_id, category_set=category_set)
+    return game.new_game(**req.model_dump())
+
 
 @app.post("/api/set-language")
 async def set_language(req: SetLanguageRequest):
@@ -141,10 +151,10 @@ async def reveal_card(req: RevealCardRequest):
     return result
 
 
-@app.post("/api/check-capital")
-async def check_capital(req: CapitalRequest):
-    """Check capital answer."""
-    result = game.check_capital_answer(req.game_id, req.player, req.answer)
+@app.post("/api/final-answer")
+async def final_answer(req: AnswerRequest):
+    """Answer the final question (capital or year)."""
+    result = game.submit_final_answer(req.game_id, req.answer)
     if "error" in result:
         return JSONResponse(result, status_code=400)
     return result

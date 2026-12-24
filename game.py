@@ -1,9 +1,8 @@
-"""Game logic for GeoBluff."""
+"""Game logic for GeoBluff (geography and history themes)."""
 import json
 import random
 import time
 import unicodedata
-import uuid
 from pathlib import Path
 
 # Use countries.json for production, fallback to countries_test.json if needed
@@ -72,12 +71,25 @@ DEFAULT_CATEGORY_SETS = [
     }
 ]
 
+EVENTS_FILE = Path(__file__).parent / "events.json"
 CONFIG_FILE = Path(__file__).parent / "categories_config.json"
 
 SUPPORTED_LANGUAGES = {"fr", "en"}
 DEFAULT_LANGUAGE = "fr"
 game_language = DEFAULT_LANGUAGE
 PRESENCE_TIMEOUT_SECONDS = 6
+YEAR_TOLERANCE = 5
+CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+
+# History periods: "all_periods" mixes every event
+PERIOD_LABELS = {
+    "all_periods": {"fr": "Toutes les époques", "en": "All periods"},
+    "moyen_age": {"fr": "Moyen Âge", "en": "Middle Ages"},
+    "renaissance": {"fr": "Renaissance", "en": "Renaissance"},
+    "xviiie": {"fr": "XVIIIe siècle", "en": "18th century"},
+    "xixe": {"fr": "XIXe siècle", "en": "19th century"},
+    "xxe": {"fr": "XXe siècle", "en": "20th century"},
+}
 
 CATEGORY_LABELS_EN = {
     "population": "Population",
@@ -109,34 +121,30 @@ CATEGORY_LABELS_EN = {
 
 TRANSLATIONS = {
     "fr": {
-        "choose_position": "Choisissez la position puis validez",
-        "final_validation": "Validation finale - cliquez sur les cartes pour les révéler",
-        "reveal_cards": "Cliquez sur les cartes pour les révéler",
+        "reveal_cards": "Touchez les cartes pour les révéler",
         "new_category": "Nouvelle catégorie : {label}",
-        "bluff_correct": "Tout était en ordre ! L'équipe {player} piochera 2 cartes.",
-        "bluff_wrong": "Bien vu ! Le bluff est démasqué ! L'équipe {player} piochera 2 cartes.",
-        "order_correct_capital": "Ordre correct ! L'équipe {player} doit entrer la capitale de {country}",
-        "order_wrong": "Mauvais ordre ! L'équipe {player} piochera 2 cartes.",
-        "game_over_win": "L'équipe {player} gagne la partie !",
-        "capital_correct": "Bravo ! {capital} est correct. L'équipe {player} gagne !",
-        "capital_incorrect": "Reponse: '{answer}'. La vraie capitale est '{capital}'. L'adversaire peut accepter ou refuser.",
-        "capital_accepted": "L'adversaire a accepte ! L'équipe {player} gagne !",
-        "capital_refused": "Refuse ! La capitale etait {capital}. L'équipe {player} pioche 2 cartes."
+        "bluff_correct": "Tout était en ordre ! L'équipe {player} pioche 2 cartes.",
+        "bluff_wrong": "Bien vu, l'ordre était faux ! L'équipe {player} pioche 2 cartes.",
+        "order_wrong": "Mauvais ordre ! L'équipe {player} pioche 2 cartes.",
+        "capital_correct": "{capital}, c'est la bonne capitale !",
+        "capital_incorrect": "Réponse : « {answer} ». La capitale est {capital}.",
+        "capital_accepted": "Réponse acceptée par l'adversaire !",
+        "capital_refused": "La capitale était {capital}. L'équipe {player} pioche 2 cartes.",
+        "year_correct": "{event} : {year}. Réponse : {answer}, c'est gagné !",
+        "year_incorrect": "L'ordre est bon, mais c'était en {year} (réponse : {answer}). L'équipe {player} pioche 2 cartes."
     },
     "en": {
-        "choose_position": "Choose the position, then confirm",
-        "final_validation": "Final validation - click the cards to reveal them",
-        "reveal_cards": "Click the cards to reveal them",
+        "reveal_cards": "Tap the cards to reveal them",
         "new_category": "New category: {label}",
         "bluff_correct": "All in order! Team {player} draws 2 cards.",
-        "bluff_wrong": "Nice catch! The bluff is exposed! Team {player} draws 2 cards.",
-        "order_correct_capital": "Correct order! Team {player} must enter the capital of {country}",
+        "bluff_wrong": "Nice catch, the order was wrong! Team {player} draws 2 cards.",
         "order_wrong": "Wrong order! Team {player} draws 2 cards.",
-        "game_over_win": "Team {player} wins the game!",
-        "capital_correct": "Great! {capital} is correct. Team {player} wins!",
-        "capital_incorrect": "Answer: '{answer}'. The real capital is '{capital}'. The opponent can accept or refuse.",
-        "capital_accepted": "Opponent accepted! Team {player} wins!",
-        "capital_refused": "Refused! The capital was {capital}. Team {player} draws 2 cards."
+        "capital_correct": "{capital} is the right capital!",
+        "capital_incorrect": "Answer: '{answer}'. The capital is {capital}.",
+        "capital_accepted": "The opponent accepted the answer!",
+        "capital_refused": "The capital was {capital}. Team {player} draws 2 cards.",
+        "year_correct": "{event}: {year}. Answer: {answer}, you win!",
+        "year_incorrect": "The order is right, but it was in {year} (answer: {answer}). Team {player} draws 2 cards."
     }
 }
 
@@ -191,6 +199,8 @@ def get_language(game_id=None):
     return game_language
 
 def get_category_label(category_id, language):
+    if category_id in PERIOD_LABELS:
+        return PERIOD_LABELS[category_id][language]
     if language == "en":
         return CATEGORY_LABELS_EN.get(category_id, CATEGORY_LABELS.get(category_id, category_id))
     return CATEGORY_LABELS.get(category_id, category_id)
@@ -200,6 +210,12 @@ def translate(key, language, **params):
     template = bundle.get(key, TRANSLATIONS[DEFAULT_LANGUAGE].get(key, key))
     if "category_id" in params and "label" not in params:
         params["label"] = get_category_label(params["category_id"], language)
+    if "capital_card" in params:
+        card = next(c for c in COUNTRIES if c["name"] == params["capital_card"])
+        params["capital"] = card["capital_en"] if language == "en" else card["capital"]
+    if "event_card" in params:
+        card = next(e for e in EVENTS if e["name"] == params["event_card"])
+        params["event"] = card["name_en"] if language == "en" else card["name"]
     return template.format(**params)
 
 def set_message(game_state, key, **params):
@@ -234,7 +250,13 @@ def load_countries():
 
     return []
 
+def load_events():
+    """Load historical events from JSON file."""
+    with open(EVENTS_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
 COUNTRIES = load_countries()
+EVENTS = load_events()
 CATEGORIES, CATEGORY_LABELS, CATEGORY_SETS = load_categories_config(COUNTRIES)
 
 games = {}  # Dict of game_id -> game_state
@@ -277,161 +299,192 @@ def levenshtein_distance(s1, s2):
 
     return previous_row[-1]
 
-def check_capital(input_capital, correct_capital):
-    """Check if input capital matches (with tolerance)."""
-    input_norm = normalize_text(input_capital)
-    correct_norm = normalize_text(correct_capital)
+def capital_names(card):
+    """All accepted spellings of a country's capital, normalized."""
+    names = [card["capital"], card.get("capital_en"), *card.get("capital_variants", [])]
+    return {normalize_text(name) for name in names if name}
 
-    if input_norm == correct_norm:
+def check_capital(answer, card):
+    """Check the capital, tolerating small typos but not another country's capital."""
+    answer = normalize_text(answer)
+    correct = capital_names(card)
+    if answer in correct:
         return True
+    if any(answer in capital_names(c) for c in COUNTRIES):
+        return False
+    return any(levenshtein_distance(answer, name) <= (1 if len(name) <= 5 else 2) for name in correct)
 
-    return levenshtein_distance(input_norm, correct_norm) <= 2
+def check_year(answer, year):
+    """Check if the year is within the tolerance."""
+    try:
+        return abs(int(answer.strip()) - year) <= YEAR_TOLERANCE
+    except ValueError:
+        return False
 
 def copy_cards(cards):
     """Copy cards so that a game never modifies the shared data."""
     return [dict(card) for card in cards]
 
 
-def resolve_category_pool(category_set_id):
-    if category_set_id and category_set_id in CATEGORY_SETS:
-        return CATEGORY_SETS[category_set_id]["categories"]
+def resolve_category_pool(theme, category_set):
+    """Categories that can be drawn during the game."""
+    if theme == "history":
+        return [category_set if category_set in PERIOD_LABELS else "all_periods"]
+    if category_set in CATEGORY_SETS:
+        return CATEGORY_SETS[category_set]["categories"]
     return CATEGORIES
 
 
-def new_game(cards_per_player=7, language=None, game_id=None, category_set=None):
-    """Start a new game."""
+def available_cards(game_state):
+    """Cards of the theme that are not in a player's hand."""
+    if game_state["theme"] == "history":
+        period = game_state["category"]
+        deck = [e for e in EVENTS if period in ("all_periods", e["period"])]
+    else:
+        deck = COUNTRIES
+    in_hand = {c["name"] for c in game_state["player1_cards"] + game_state["player2_cards"]}
+    return [c for c in deck if c["name"] not in in_hand]
+
+
+def card_value(game_state, card):
+    """Value used to order a card: the year, or the current category."""
+    return card["year"] if game_state["theme"] == "history" else card[game_state["category"]]
+
+
+def is_order_correct(game_state):
+    """Check that the board is in ascending order (ties are valid)."""
+    values = [card_value(game_state, c) for c in game_state["board"]]
+    return all(a <= b + 0.0001 for a, b in zip(values, values[1:]))
+
+
+def new_game_id():
+    """Short code, easy to type on another phone."""
+    while True:
+        code = "".join(random.choices(CODE_LETTERS, k=4))
+        if code not in games:
+            return code
+
+
+def new_game(cards_per_player=5, language=None, game_id=None, category_set=None, theme="geo", client_id=None):
+    """Start a new game, or restart game_id while keeping its teams."""
     global game_language
 
     if language is not None:
         game_language = normalize_language(language)
 
     cards_per_player = max(3, min(cards_per_player, 10))
-
-    category_pool = resolve_category_pool(category_set)
-    category = pick_random_category(category_pool)
-    shuffled = copy_cards(random.sample(COUNTRIES, cards_per_player * 2 + 1))
-
-    # Reference card (after player hands)
-    ref_index = cards_per_player * 2
-    reference_card = shuffled[ref_index]
-    player1_cards = shuffled[:cards_per_player]
-    player2_cards = shuffled[cards_per_player:cards_per_player * 2]
-
-    # Generate new game_id if not provided
-    if not game_id:
-        game_id = str(uuid.uuid4())[:8]
+    theme = "history" if theme == "history" else "geo"
+    category_pool = resolve_category_pool(theme, category_set)
+    previous = games.get(game_id, {})
+    if not previous:
+        game_id = new_game_id()
 
     game_state = {
         "game_id": game_id,
-        "category": category,
-        "category_label": get_category_label(category, game_language),
+        "theme": theme,
+        "category": pick_random_category(category_pool),
         "category_pool": category_pool,
-        "category_set": category_set if category_set in CATEGORY_SETS else None,
-        "player1_cards": player1_cards,
-        "player2_cards": player2_cards,
-        "board": [reference_card],  # Start with reference card on board
+        "category_set": category_set,
+        "cards_per_player": cards_per_player,
+        "player1_cards": [],
+        "player2_cards": [],
+        "board": [],
         "current_player": 1,
-        "phase": "playing",  # playing, placing, bluff_reveal, capital_check, game_over
+        # playing, placing, bluff_reveal, bluff_result, final_question, final_validation,
+        # final_validation_result, capital_validation, game_over
+        "phase": "playing",
         "winner": None,
         "message_parts": None,
         "bluff_caller": None,
-        "reveal_index": 0,
         "pending_card": None,  # Card being placed (not yet validated)
         "pending_position": 0,  # Index where card will be inserted (0 = leftmost)
+        "final_player": None,
+        "final_card": None,
+        "final_answer": None,
         "language": game_language,
-        "presence": {}
+        "teams": previous.get("teams") or ({client_id: 1} if client_id else {}),
+        "presence": previous.get("presence", {})
     }
 
     games[game_id] = game_state
-    return get_state(game_id)
+    draw_new_cards(game_id, 1, cards_per_player)
+    draw_new_cards(game_id, 2, cards_per_player)
+    place_reference_card(game_state)
+    return get_state(game_id, client_id)
 
 def get_state(game_id, client_id=None):
-    """Get current game state (hiding opponent's card values)."""
+    """Get current game state (values are only sent once revealed)."""
     if game_id not in games:
         return None
 
     game_state = games[game_id]
+    language = game_state["language"]
+    phase = game_state["phase"]
+
+    # Online: each phone plays one team, the second one to connect gets team 2
     now = time.time()
-    presence = game_state.setdefault("presence", {})
-    stale = [cid for cid, ts in presence.items() if now - ts > PRESENCE_TIMEOUT_SECONDS]
-    for cid in stale:
-        presence.pop(cid, None)
+    teams = game_state["teams"]
+    presence = game_state["presence"]
     if client_id:
         presence[client_id] = now
+        if client_id not in teams and len(teams) < 2:
+            teams[client_id] = 2
+    other_present = any(
+        cid != client_id and cid in teams and now - ts <= PRESENCE_TIMEOUT_SECONDS
+        for cid, ts in presence.items()
+    )
 
-    active_clients = len(presence)
-    if client_id:
-        other_present = any(cid != client_id for cid in presence)
-    else:
-        other_present = active_clients > 1
+    show_all = phase in ("bluff_result", "final_validation_result", "capital_validation", "game_over")
 
-    state = game_state.copy()
-    language = get_language(game_id)
-    state["language"] = language
-    state["category_label"] = get_category_label(state["category"], language)
-    category = state["category"]
-
-    # Hide values for cards in hand (only show name and flag)
-    def hide_card(card):
-        return {"name": card["name"], "flag": card["flag"], "capital": card["capital"]}
-
-    def full_card(card):
+    def public_card(card):
+        name = card.get("name_en") if language == "en" else card["name"]
         return {
-            "name": card["name"],
-            "flag": card["flag"],
-            "capital": card["capital"],
-            "value": card[category]
+            "id": card["name"],
+            "name": name or card["name"],
+            # A period icon would give the date away when all periods are mixed
+            "flag": "📜" if game_state["category"] == "all_periods" else card["flag"],
+            "is_reference": card.get("is_reference", False),
+            "revealed": show_all or card.get("revealed", False)
         }
 
-    # During playing/placing phase, hide card values
-    if state["phase"] in ("playing", "placing"):
-        state["player1_cards"] = [hide_card(c) for c in state["player1_cards"]]
-        state["player2_cards"] = [hide_card(c) for c in state["player2_cards"]]
-        # All cards hidden (including reference)
-        state["board"] = [
-            {**hide_card(c), "is_reference": i == 0}
-            for i, c in enumerate(state["board"])
-        ]
-        # Add pending card info
-        if state["pending_card"]:
-            state["pending_card"] = hide_card(state["pending_card"])
-    elif state["phase"] in ("bluff_reveal", "final_validation"):
-        # During bluff reveal or final validation, show values only for revealed cards
-        state["player1_cards"] = [hide_card(c) for c in state["player1_cards"]]
-        state["player2_cards"] = [hide_card(c) for c in state["player2_cards"]]
-        state["board"] = [
-            {**full_card(c), "revealed": c.get("revealed", False), "is_reference": i == 0}
-            for i, c in enumerate(state["board"])
-        ]
-    else:
-        # During other phases (game_over, capital_check, etc.), show all values
-        state["player1_cards"] = [full_card(c) for c in state["player1_cards"]]
-        state["player2_cards"] = [full_card(c) for c in state["player2_cards"]]
-        state["board"] = [
-            {**full_card(c), "revealed": True, "is_reference": i == 0}
-            for i, c in enumerate(state["board"])
-        ]
+    def board_card(card):
+        result = public_card(card)
+        if result["revealed"]:
+            result["value"] = card_value(game_state, card)
+            # Descriptions and links are only available in French
+            if game_state["theme"] == "history" and language == "fr":
+                result["description"] = card["description"]
+                result["wikipedia_url"] = card["wikipedia_url"]
+        return result
 
-    # Include capital_card info for capital_check phase
-    if state.get("capital_card"):
-        state["capital_card"] = hide_card(state["capital_card"])
+    def hand_card(card):
+        return {**public_card(card), "revealed": False}
 
-    if state.get("message_parts"):
-        parts = [
-            translate(part["key"], language, **(part.get("params") or {}))
-            for part in state["message_parts"]
-        ]
-        state["message"] = " ".join(parts)
-    else:
-        state["message"] = None
-
-    state.pop("message_parts", None)
-    state.pop("category_pool", None)
-    state.pop("presence", None)
-    state["active_clients"] = active_clients
-    state["other_present"] = other_present
-
-    return state
+    parts = game_state["message_parts"] or []
+    return {
+        "game_id": game_id,
+        "theme": game_state["theme"],
+        "category": game_state["category"],
+        "category_label": get_category_label(game_state["category"], language),
+        "category_set": game_state["category_set"],
+        "can_change_category": phase == "playing" and len(game_state["board"]) == 1
+            and len(game_state["category_pool"]) > 1,
+        "cards_per_player": game_state["cards_per_player"],
+        "player1_cards": [hand_card(c) for c in game_state["player1_cards"]],
+        "player2_cards": [hand_card(c) for c in game_state["player2_cards"]],
+        "board": [board_card(c) for c in game_state["board"]],
+        "current_player": game_state["current_player"],
+        "phase": phase,
+        "winner": game_state["winner"],
+        "pending_card": hand_card(game_state["pending_card"]) if game_state["pending_card"] else None,
+        "pending_position": game_state["pending_position"],
+        "final_player": game_state["final_player"],
+        "final_card": hand_card(game_state["final_card"]) if game_state["final_card"] else None,
+        "message": " ".join(translate(p["key"], language, **p["params"]) for p in parts) or None,
+        "language": language,
+        "my_team": teams.get(client_id),
+        "other_present": other_present
+    }
 
 def set_language(game_id, language):
     """Set current language for the game."""
@@ -441,7 +494,6 @@ def set_language(game_id, language):
     if game_id and game_id in games:
         game_state = games[game_id]
         game_state["language"] = game_language
-        game_state["category_label"] = get_category_label(game_state["category"], game_language)
         return get_state(game_id)
     return {"language": game_language}
 
@@ -461,11 +513,11 @@ def change_category(game_id):
 
     # Pick a different category
     old_category = game_state["category"]
-    category_pool = game_state.get("category_pool") or CATEGORIES
-    new_category = pick_random_category(category_pool, exclude=old_category)
+    if len(game_state["category_pool"]) < 2:
+        return {"error": "Only one category"}
+    new_category = pick_random_category(game_state["category_pool"], exclude=old_category)
 
     game_state["category"] = new_category
-    game_state["category_label"] = get_category_label(new_category, get_language(game_id))
     set_message(game_state, "new_category", category_id=new_category)
 
     return get_state(game_id)
@@ -496,7 +548,7 @@ def play_card(game_id, player, card_name):
     # Default position: rightmost (after all existing cards)
     game_state["pending_position"] = len(game_state["board"])
     game_state["phase"] = "placing"
-    set_message(game_state, "choose_position")
+    clear_message(game_state)
 
     return get_state(game_id)
 
@@ -542,11 +594,15 @@ def validate_placement(game_id):
     # Check for win condition (last card played)
     cards = game_state[f"player{player}_cards"]
     if len(cards) == 0:
-        # Enter final validation phase - reveal cards one by one like bluff
-        game_state["phase"] = "final_validation"
-        game_state["final_player"] = player  # Player who placed last card
-        game_state["capital_card"] = card  # Store for capital check later
-        set_message(game_state, "final_validation")
+        game_state["final_player"] = player
+        game_state["final_card"] = card
+        if game_state["theme"] == "history":
+            # Ask for the year before the reveal, which would give the answer away
+            game_state["phase"] = "final_question"
+            clear_message(game_state)
+        else:
+            game_state["phase"] = "final_validation"
+            set_message(game_state, "reveal_cards")
         return get_state(game_id)
 
     # Switch player
@@ -596,7 +652,6 @@ def call_bluff(game_id, player):
 
     game_state["phase"] = "bluff_reveal"
     game_state["bluff_caller"] = player
-    game_state["reveal_index"] = 0
     set_message(game_state, "reveal_cards")
 
     return get_state(game_id)
@@ -630,72 +685,49 @@ def reveal_card(game_id, index):
     return get_state(game_id)
 
 def check_bluff_result(game_id):
-    """Check if bluff was correct after all cards revealed - enter result phase."""
+    """All cards are revealed: find who loses the bluff."""
     game_state = games[game_id]
+    caller = game_state["bluff_caller"]
 
-    category = game_state["category"]
-    board = game_state["board"]
-    bluff_caller = game_state["bluff_caller"]
-
-    # Check if order is correct (ascending, ties are valid)
-    is_correct_order = True
-    for i in range(len(board) - 1):
-        val1 = board[i][category]
-        val2 = board[i + 1][category]
-        # Use tolerance for float comparison, ties (equal values) are valid
-        if val1 > val2 + 0.0001:
-            is_correct_order = False
-            break
-
-    if is_correct_order:
-        # Order was correct, bluff caller loses
-        loser = bluff_caller
-        set_message(game_state, "bluff_correct", player=bluff_caller)
+    if is_order_correct(game_state):
+        loser = caller
+        set_message(game_state, "bluff_correct", player=loser)
     else:
-        # Order was wrong, bluff caller wins
-        loser = 2 if bluff_caller == 1 else 1
+        loser = 2 if caller == 1 else 1
         set_message(game_state, "bluff_wrong", player=loser)
 
-    # Enter result phase - wait for user to click continue
+    # Wait for the players to click continue
     game_state["phase"] = "bluff_result"
     game_state["bluff_loser"] = loser
-
     return get_state(game_id)
 
 
 def check_final_validation_result(game_id):
-    """Check if order is correct after final validation - either ask capital or penalize."""
+    """All cards are revealed after the last card was played."""
     game_state = games[game_id]
-
-    category = game_state["category"]
-    board = game_state["board"]
     player = game_state["final_player"]
+    card = game_state["final_card"]
+    game_state["phase"] = "final_validation_result"
 
-    # Check if order is correct (ascending, ties are valid)
-    is_correct_order = True
-    for i in range(len(board) - 1):
-        val1 = board[i][category]
-        val2 = board[i + 1][category]
-        if val1 > val2 + 0.0001:
-            is_correct_order = False
-            break
-
-    if is_correct_order:
-        # Order correct - now ask for capital
-        card = game_state["capital_card"]
-        game_state["phase"] = "capital_check"
-        set_message(game_state, "order_correct_capital", player=player, country=card["name"])
-    else:
-        # Order wrong - player draws 2 cards, enter result phase
-        game_state["phase"] = "final_validation_result"
-        game_state["final_validation_failed"] = True
+    if not is_order_correct(game_state):
         set_message(game_state, "order_wrong", player=player)
+    elif game_state["theme"] == "geo":
+        game_state["phase"] = "final_question"
+        clear_message(game_state)
+    else:
+        answer = game_state["final_answer"]
+        if check_year(answer, card["year"]):
+            game_state["phase"] = "game_over"
+            game_state["winner"] = player
+            set_message(game_state, "year_correct", event_card=card["name"], year=card["year"], answer=answer)
+        else:
+            set_message(game_state, "year_incorrect", year=card["year"], answer=answer or "—", player=player)
 
     return get_state(game_id)
 
 
 def continue_after_final_validation(game_id):
-    """Continue game after failed final validation - end of round like bluff."""
+    """Start a new round after a failed last card."""
     if game_id not in games:
         return {"error": "No game in progress"}
 
@@ -705,27 +737,14 @@ def continue_after_final_validation(game_id):
         return {"error": "Not in final validation result phase"}
 
     player = game_state["final_player"]
-
-    # Clear the board (cards are discarded)
-    game_state["board"] = []
-
-    # Player draws 2 new cards
+    clear_message(game_state)
     draw_new_cards(game_id, player, 2)
-
-    # Clear validation state
-    game_state["final_player"] = None
-    game_state["capital_card"] = None
-    game_state["final_validation_failed"] = None
-
-    # Start new round with new category, other player starts
-    other_player = 2 if player == 1 else 1
-    start_new_round(game_id, other_player)
-
+    start_new_round(game_id, 2 if player == 1 else 1)
     return get_state(game_id)
 
 
 def continue_after_bluff(game_id):
-    """Continue game after bluff result has been shown."""
+    """Start a new round after a bluff."""
     if game_id not in games:
         return {"error": "No game in progress"}
 
@@ -735,94 +754,66 @@ def continue_after_bluff(game_id):
         return {"error": "Not in bluff result phase"}
 
     loser = game_state["bluff_loser"]
-
-    # Clear the board (cards are discarded)
-    game_state["board"] = []
-
-    # Loser draws 2 new cards from available countries
+    clear_message(game_state)
     draw_new_cards(game_id, loser, 2)
-
-    # Check if someone has won (no cards left) - unlikely after drawing but check anyway
-    for player in [1, 2]:
-        if len(game_state[f"player{player}_cards"]) == 0:
-            game_state["phase"] = "game_over"
-            game_state["winner"] = player
-            set_message(game_state, "game_over_win", player=player)
-            return get_state(game_id)
-
-    # Start new round with new category and new reference card
     start_new_round(game_id, loser)
-
     return get_state(game_id)
 
 
 def draw_new_cards(game_id, player, count):
-    """Draw new cards for a player from available countries."""
+    """Draw new cards for a player, as long as some are left."""
     game_state = games[game_id]
+    available = available_cards(game_state)
+    # Always leave one card for the board
+    drawn = random.sample(available, max(0, min(count, len(available) - 1)))
+    game_state[f"player{player}_cards"].extend(copy_cards(drawn))
 
-    # Get all cards currently in players' hands
-    player_cards = set(c["name"] for c in game_state["player1_cards"] + game_state["player2_cards"])
 
-    # Get available countries (not in any player's hand)
-    available = [c for c in COUNTRIES if c["name"] not in player_cards]
+def place_reference_card(game_state):
+    """Start the board with a random card."""
+    card = random.choice(available_cards(game_state))
+    game_state["board"] = [{**card, "is_reference": True}]
 
-    # Draw up to 'count' cards
-    cards_to_draw = min(count, len(available))
-    if cards_to_draw > 0:
-        new_cards = copy_cards(random.sample(available, cards_to_draw))
-        game_state[f"player{player}_cards"].extend(new_cards)
 
 def start_new_round(game_id, starting_player):
-    """Start a new round with a new category."""
+    """Start a new round with a new category and reference card."""
     game_state = games[game_id]
-
-    # Pick new category (pure random, repetition allowed)
-    category_pool = game_state.get("category_pool") or CATEGORIES
-    new_category = pick_random_category(category_pool)
-
-    # Pick a reference card from remaining countries (not in players' hands)
-    player_cards = set(c["name"] for c in game_state["player1_cards"] + game_state["player2_cards"])
-    available_countries = [c for c in COUNTRIES if c["name"] not in player_cards]
-
-    if available_countries:
-        reference_card = dict(random.choice(available_countries))
-    else:
-        # If all countries are in hands, take one from loser's hand
-        reference_card = game_state[f"player{starting_player}_cards"].pop(0)
-
-    game_state["board"] = [reference_card]
-    game_state["category"] = new_category
-    game_state["category_label"] = get_category_label(new_category, get_language(game_id))
+    game_state["category"] = pick_random_category(game_state["category_pool"])
     game_state["current_player"] = starting_player
     game_state["phase"] = "playing"
     game_state["bluff_caller"] = None
-    game_state["reveal_index"] = 0
-    append_message(game_state, "new_category", category_id=new_category)
+    game_state["final_player"] = None
+    game_state["final_card"] = None
+    game_state["final_answer"] = None
+    place_reference_card(game_state)
+    if game_state["theme"] == "geo":
+        append_message(game_state, "new_category", category_id=game_state["category"])
 
-def check_capital_answer(game_id, player, answer):
-    """Check if the capital answer is correct."""
+
+def submit_final_answer(game_id, answer):
+    """Answer the final question: a capital or a year."""
     if game_id not in games:
         return {"error": "No game in progress"}
 
     game_state = games[game_id]
 
-    if game_state["phase"] != "capital_check":
-        return {"error": "Not in capital check phase"}
+    if game_state["phase"] != "final_question":
+        return {"error": "Not in final question phase"}
 
-    # Use the stored capital_card (the card the player just placed)
-    card = game_state.get("capital_card") or game_state["board"][-1]
-    correct_capital = card["capital"]
+    game_state["final_answer"] = answer
+    card = game_state["final_card"]
 
-    if check_capital(answer, correct_capital):
+    if game_state["theme"] == "history":
+        game_state["phase"] = "final_validation"
+        set_message(game_state, "reveal_cards")
+    elif check_capital(answer, card):
         game_state["phase"] = "game_over"
-        game_state["winner"] = player
-        set_message(game_state, "capital_correct", capital=correct_capital, player=player)
+        game_state["winner"] = game_state["final_player"]
+        set_message(game_state, "capital_correct", capital_card=card["name"])
     else:
-        # Wrong answer - enter validation phase where opponent can accept or refuse
+        # The opponent may accept a close answer
         game_state["phase"] = "capital_validation"
-        game_state["capital_answer"] = answer
-        game_state["capital_player"] = player
-        set_message(game_state, "capital_incorrect", answer=answer, capital=correct_capital)
+        set_message(game_state, "capital_incorrect", answer=answer or "—", capital_card=card["name"])
 
     return get_state(game_id)
 
@@ -837,25 +828,16 @@ def validate_capital_decision(game_id, accepted):
     if game_state["phase"] != "capital_validation":
         return {"error": "Not in capital validation phase"}
 
-    player = game_state["capital_player"]
-    # Use the stored capital_card
-    card = game_state.get("capital_card") or game_state["board"][-1]
-    correct_capital = card["capital"]
+    player = game_state["final_player"]
 
     if accepted:
-        # Opponent accepts the answer
         game_state["phase"] = "game_over"
         game_state["winner"] = player
-        set_message(game_state, "capital_accepted", player=player)
+        set_message(game_state, "capital_accepted")
     else:
-        # Opponent refuses - the board is already revealed, so start a new round
+        # The board is already revealed, so start a new round
+        set_message(game_state, "capital_refused", capital_card=game_state["final_card"]["name"], player=player)
         draw_new_cards(game_id, player, 2)
-        set_message(game_state, "capital_refused", capital=correct_capital, player=player)
         start_new_round(game_id, 2 if player == 1 else 1)
-
-    # Clear validation state
-    game_state["capital_answer"] = None
-    game_state["capital_player"] = None
-    game_state["capital_card"] = None
 
     return get_state(game_id)

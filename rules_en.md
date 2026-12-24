@@ -1,46 +1,23 @@
-# GeoBluff Rules
+# Rules
 
 ## Goal
-Get rid of all your cards first.
+Be the first team to play all your cards.
 
-## Setup
-- Each team receives 7 country cards
-- A reference card is placed at the center of the board
-- A category is drawn at random (Population, Area, GDP)
-- Team 1 starts the game
+## On your turn
+Place a card in the right spot: smallest to largest in geography, oldest to most recent in history.
+Not sure? Bluff. The values stay hidden.
+Until a card has been played, 🔄 changes the category (geography).
 
-## Turn flow
-1. On your turn, select a card from your hand
-2. Place it on the board at the desired position (left or right of existing cards)
-3. Cards must be ordered from the smallest value (left) to the largest (right)
-4. Confirm your placement or cancel to choose another card
-5. Then it is the opponent's turn
+## Bluff!
+Think the order is wrong? Call the bluff instead of playing, then reveal the cards.
+Wrong order: the other team draws 2 cards. Right order: you do.
+Every card counts, even your own. A new round then starts.
 
-## Player order
-- Team 1 plays first at the start of the game
-- Teams then alternate turns
-- After a bluff, the losing team starts the new round
+## Winning
+When you play your last card, the order must be right and you must answer a question.
+Geography: the country's capital. The other team may accept a close answer.
+History: the year of the event, within 5 years.
+If you get it wrong, you draw 2 cards.
 
-## Bluff
-- Before playing, you can shout "BLUFF!" if you think the order is wrong
-- You can only call a bluff if there are at least 2 cards on the board
-- Click the cards one by one to reveal their values
-- If the order was correct: you draw 2 cards and start the new round
-- If the order was wrong: the opponent draws 2 cards and starts the new round
-- A new round starts with a new category and a new reference card
-
-## Category change
-- At the beginning of a round (before any cards are placed), you can request a category change
-- A new category is then drawn at random
-
-## Victory
-- When you play your last card, you must name its capital
-- Correct answer = Victory!
-- The opponent can accept a close answer (e.g., "Pekin" instead of "Beijing")
-- Wrong answer refused = you draw 2 cards and the game continues
-
-## Draw pile
-- If you need to draw but there are no cards left, you draw nothing
-
-## Data source
-World Bank 2023
+## Sources
+Geography: World Bank and REST Countries. History: Wikipedia.
