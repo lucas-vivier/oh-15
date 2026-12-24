@@ -59,7 +59,7 @@ ouvrir http://localhost:8000
 
 ## Structure
 ```
-geobluff/
+oh-15/
 ├── main.py           # App FastAPI + routes
 ├── game.py           # Logique du jeu
 ├── countries.json    # Données pays

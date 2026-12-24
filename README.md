@@ -37,7 +37,7 @@ Configure categories in `categories_config.json`.
 ## Project Structure
 
 ```
-geobluff/
+oh-15/
 ├── main.py              # FastAPI app and routes
 ├── game.py              # Game logic
 ├── countries.json       # Country data
