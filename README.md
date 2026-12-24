@@ -19,7 +19,7 @@ python3 -m venv .venv
 
 Then open http://localhost:8000
 
-**On two phones:** both phones must be on the same Wi-Fi as the computer. Choose "Play on two phones": the game shows the address to open on the other phone and a 4-letter code. If the page does not open, check that the computer's firewall accepts incoming connections.
+**On two phones:** choose "Play on two phones". The game shows the address to open on the other phone and a 4-letter code. On the online site, any internet connection works. When the game runs on your computer, both phones must be on the same Wi-Fi as it. If the page does not open, check that the computer's firewall accepts incoming connections.
 
 ## Data Generation
 

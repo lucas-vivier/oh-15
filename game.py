@@ -259,6 +259,7 @@ EVENTS = load_events()
 CATEGORIES, CATEGORY_LABELS, CATEGORY_SETS = load_categories_config(COUNTRIES)
 
 games = {}  # Dict of game_id -> game_state
+GAME_LIFETIME_SECONDS = 6 * 3600
 
 def pick_random_category(category_pool=None, exclude=None):
     """Pick a random category from a pool, optionally excluding one."""
@@ -363,6 +364,13 @@ def is_order_correct(game_state):
     return all(a <= b + 0.0001 for a, b in zip(values, values[1:]))
 
 
+def remove_old_games():
+    """Forget the games nobody has opened for a few hours."""
+    limit = time.time() - GAME_LIFETIME_SECONDS
+    for game_id in [gid for gid, game in games.items() if game["last_seen"] < limit]:
+        del games[game_id]
+
+
 def new_game_id():
     """Short code, easy to type on another phone."""
     while True:
@@ -383,6 +391,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
     category_pool = resolve_category_pool(theme, category_set)
     previous = games.get(game_id, {})
     if not previous:
+        remove_old_games()
         game_id = new_game_id()
 
     game_state = {
@@ -410,7 +419,8 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         "final_answer": None,
         "language": game_language,
         "teams": previous.get("teams") or ({client_id: 1} if client_id else {}),
-        "presence": previous.get("presence", {})
+        "presence": previous.get("presence", {}),
+        "last_seen": time.time()
     }
 
     games[game_id] = game_state
@@ -430,6 +440,7 @@ def get_state(game_id, client_id=None):
 
     # Online: each phone plays one team, the second one to connect gets team 2
     now = time.time()
+    game_state["last_seen"] = now
     teams = game_state["teams"]
     presence = game_state["presence"]
     if client_id:

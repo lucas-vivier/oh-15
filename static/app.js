@@ -95,7 +95,8 @@ const translations = {
         low_east_west: 'Ouest', high_east_west: 'Est',
         low_history: 'Plus ancien', high_history: 'Plus récent',
         invite_title: 'Invitez l\'autre équipe',
-        invite_open: 'Sur l\'autre téléphone, connecté au même Wi-Fi, ouvrez :',
+        invite_open: 'Sur l\'autre téléphone, ouvrez :',
+        invite_open_local: 'Sur l\'autre téléphone, connecté au même Wi-Fi, ouvrez :',
         invite_code: 'puis entrez ce code :',
         invite_copy: 'Copier le lien',
         invite_copied: 'Lien copié !'
@@ -172,7 +173,8 @@ const translations = {
         low_east_west: 'West', high_east_west: 'East',
         low_history: 'Older', high_history: 'More recent',
         invite_title: 'Invite the other team',
-        invite_open: 'On the other phone, on the same Wi-Fi, open:',
+        invite_open: 'On the other phone, open:',
+        invite_open_local: 'On the other phone, on the same Wi-Fi, open:',
         invite_code: 'then enter this code:',
         invite_copy: 'Copy the link',
         invite_copied: 'Link copied!'
@@ -358,6 +360,8 @@ async function getShareOrigin() {
 }
 
 async function showInvite() {
+    // The online site uses https, a game hosted on a computer uses http
+    $('invite-open').textContent = t(location.protocol === 'https:' ? 'invite_open' : 'invite_open_local');
     $('invite-code').textContent = gameId;
     $('invite-copy-btn').textContent = t('invite_copy');
     $('invite-modal').classList.remove('hidden');
