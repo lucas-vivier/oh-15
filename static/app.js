@@ -9,16 +9,11 @@ let pollInterval = null;
 
 const POLL_INTERVAL_MS = 1000;
 
-// Get game_id from URL if present
-function getGameIdFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('game');
-}
-
-// Update URL with game_id
-function updateUrlWithGameId(id) {
+// Online games keep their id in the URL (?join=...) so they can be shared and reloaded
+function setJoinIdInUrl(id) {
     const url = new URL(window.location);
-    url.searchParams.set('game', id);
+    url.search = '';
+    if (id) url.searchParams.set('join', id);
     window.history.replaceState({}, '', url);
 }
 
@@ -141,6 +136,7 @@ const translations = {
         copy_link_success: 'Lien copie !',
         copy_link_error: 'Copie impossible.',
         copy_link_missing: "Demarrez une partie d'abord.",
+        join_error: 'Partie introuvable.',
         presence_waiting: "En attente d'un adversaire",
         presence_connected: 'Adversaire connecte',
         mode_title: 'Mode de jeu',
@@ -213,6 +209,7 @@ const translations = {
         copy_link_success: 'Link copied!',
         copy_link_error: 'Copy failed.',
         copy_link_missing: 'Start a game first.',
+        join_error: 'Game not found.',
         presence_waiting: 'Waiting for opponent',
         presence_connected: 'Opponent connected',
         mode_title: 'Game mode',
@@ -926,7 +923,8 @@ function hideToast() {
 function getInviteLink() {
     if (!gameId) return null;
     const url = new URL(window.location);
-    url.searchParams.set('game', gameId);
+    url.search = '';
+    url.searchParams.set('join', gameId);
     return url.toString();
 }
 
@@ -973,10 +971,13 @@ function startPolling() {
     stopPolling();
     if (currentMode !== 'online') return;
     pollInterval = setInterval(async () => {
-        if (!gameId) return;
+        if (!gameId || isLoading) return;
         try {
+            const previous = gameState;
             const state = await api(`game-state?game_id=${gameId}&client_id=${clientId}`, 'GET');
-            if (!state.error) {
+            // Ignore the answer if the player acted meanwhile, or if nothing changed
+            if (gameState !== previous || isLoading) return;
+            if (!state.error && JSON.stringify(state) !== JSON.stringify(previous)) {
                 gameState = state;
                 render();
             }
@@ -993,6 +994,11 @@ function stopPolling() {
     }
 }
 
+function showGameScreen() {
+    startScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+}
+
 // Start new game
 async function startGame() {
     const cardsCount = cardsCountSelect ? parseInt(cardsCountSelect.value) : 7;
@@ -1005,9 +1011,8 @@ async function startGame() {
             category_set: categorySet
         });
         gameId = gameState.game_id;
-        updateUrlWithGameId(gameId);
-        startScreen.classList.add('hidden');
-        gameScreen.classList.remove('hidden');
+        setJoinIdInUrl(currentMode === 'online' ? gameId : null);
+        showGameScreen();
         // Force opponent-hidden by default (opponent hidden = more space)
         const player2Area = document.querySelector('.player2-area');
         player2Area.classList.add('collapsed');
@@ -1043,10 +1048,7 @@ function goHome() {
     gameId = null;
     stopPolling();
     hideInviteModal();
-    // Clear game_id from URL
-    const url = new URL(window.location);
-    url.searchParams.delete('game');
-    window.history.replaceState({}, '', url);
+    setJoinIdInUrl(null);
 }
 
 // Event listeners
@@ -1303,16 +1305,24 @@ applyTranslations();
 syncCategorySetSelection();
 syncModeSelection();
 
-// Clear any game_id from URL on page load to always start fresh
-function initFromUrl() {
-    const urlGameId = getGameIdFromUrl();
-    if (urlGameId) {
-        // Clear game_id from URL - always start fresh on refresh
-        const url = new URL(window.location);
-        url.searchParams.delete('game');
-        window.history.replaceState({}, '', url);
+// Join the shared game if the URL holds an invitation
+async function initFromUrl() {
+    const joinId = new URLSearchParams(window.location.search).get('join');
+    if (!joinId) return;
+    const state = await api(`game-state?game_id=${encodeURIComponent(joinId)}&client_id=${clientId}`);
+    if (state.error) {
+        setJoinIdInUrl(null);
+        showToast(t('join_error'));
+        return;
     }
-    syncLanguage();
+    gameId = joinId;
+    gameState = state;
+    currentMode = 'online';
+    currentLanguage = state.language;
+    applyTranslations();
+    showGameScreen();
+    render();
+    startPolling();
 }
 
 initFromUrl();

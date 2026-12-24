@@ -287,6 +287,11 @@ def check_capital(input_capital, correct_capital):
 
     return levenshtein_distance(input_norm, correct_norm) <= 2
 
+def copy_cards(cards):
+    """Copy cards so that a game never modifies the shared data."""
+    return [dict(card) for card in cards]
+
+
 def resolve_category_pool(category_set_id):
     if category_set_id and category_set_id in CATEGORY_SETS:
         return CATEGORY_SETS[category_set_id]["categories"]
@@ -304,7 +309,7 @@ def new_game(cards_per_player=7, language=None, game_id=None, category_set=None)
 
     category_pool = resolve_category_pool(category_set)
     category = pick_random_category(category_pool)
-    shuffled = random.sample(COUNTRIES, len(COUNTRIES))
+    shuffled = copy_cards(random.sample(COUNTRIES, cards_per_player * 2 + 1))
 
     # Reference card (after player hands)
     ref_index = cards_per_player * 2
@@ -764,7 +769,7 @@ def draw_new_cards(game_id, player, count):
     # Draw up to 'count' cards
     cards_to_draw = min(count, len(available))
     if cards_to_draw > 0:
-        new_cards = random.sample(available, cards_to_draw)
+        new_cards = copy_cards(random.sample(available, cards_to_draw))
         game_state[f"player{player}_cards"].extend(new_cards)
 
 def start_new_round(game_id, starting_player):
@@ -780,7 +785,7 @@ def start_new_round(game_id, starting_player):
     available_countries = [c for c in COUNTRIES if c["name"] not in player_cards]
 
     if available_countries:
-        reference_card = random.choice(available_countries)
+        reference_card = dict(random.choice(available_countries))
     else:
         # If all countries are in hands, take one from loser's hand
         reference_card = game_state[f"player{starting_player}_cards"].pop(0)
@@ -843,16 +848,10 @@ def validate_capital_decision(game_id, accepted):
         game_state["winner"] = player
         set_message(game_state, "capital_accepted", player=player)
     else:
-        # Opponent refuses - remove the capital_card from board and player draws 2 new cards
-        if game_state.get("capital_card"):
-            # Find and remove the capital_card from board
-            game_state["board"] = [c for c in game_state["board"] if c["name"] != card["name"]]
-        else:
-            game_state["board"].pop()
+        # Opponent refuses - the board is already revealed, so start a new round
         draw_new_cards(game_id, player, 2)
-        game_state["phase"] = "playing"
-        game_state["current_player"] = 2 if player == 1 else 1
         set_message(game_state, "capital_refused", capital=correct_capital, player=player)
+        start_new_round(game_id, 2 if player == 1 else 1)
 
     # Clear validation state
     game_state["capital_answer"] = None
