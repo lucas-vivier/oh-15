@@ -12,6 +12,7 @@ let isLoading = false;
 let isOnline = false;
 let myTeam = null;           // Online only: the team played on this phone
 let otherPresent = false;    // Online only: is the other phone connected?
+let connectionLost = false;
 let opponentVisible = false;
 let pollInterval = null;
 let lastRevealed = null;     // Index of the card to flip
@@ -32,11 +33,11 @@ const translations = {
         set_basic: 'Basique',
         set_basic_desc: 'Population, superficie, nord/sud, est/ouest',
         set_economics: 'Économie',
-        set_economics_desc: 'Basique + PIB, inflation, chômage, internet, électricité',
+        set_economics_desc: 'Basique + PIB, inflation, chômage, internet',
         set_energy: 'Énergie',
-        set_energy_desc: 'Basique + consommation, renouvelable, nucléaire, gaz, charbon',
+        set_energy_desc: 'Basique + consommation, renouvelable, hydraulique, gaz, charbon',
         set_fun: 'Avancé',
-        set_fun_desc: 'Basique + tourisme, forêts, pollution, alcool, fertilité',
+        set_fun_desc: 'Basique + forêts, population urbaine, pollution, alcool, fertilité',
         set_all_periods: 'Toutes les époques',
         set_all_periods_desc: 'De 476 à 1999',
         set_moyen_age: 'Moyen Âge',
@@ -60,7 +61,18 @@ const translations = {
         join_placeholder: 'Code reçu',
         join_button: 'Rejoindre',
         join_error: 'Partie introuvable. Vérifiez le code.',
-        network_error: 'Connexion au jeu impossible.',
+        network_error: 'Connexion au jeu impossible. Réessayez.',
+        game_lost: 'Cette partie n\'existe plus. Lancez-en une nouvelle.',
+        game_full: 'Les deux équipes sont prises. Réessayez dans une minute.',
+        leave_confirm: 'Quitter la partie en cours ?',
+        new_tab: '(nouvel onglet)',
+        board_label: 'Cartes posées',
+        slot_before: 'Placer avant {card}',
+        slot_end: 'Placer à la fin',
+        placed_before: '{card} est avant {next}.',
+        placed_end: '{card} est à la fin.',
+        online_on: 'Code {code}, autre équipe connectée',
+        online_off: 'Code {code}, autre équipe non connectée',
         home_title: 'Retour au menu',
         rules_title: 'Règles',
         change_category_title: 'Changer de catégorie',
@@ -89,7 +101,6 @@ const translations = {
         replay_button: 'Rejouer',
         close_button: 'Compris !',
         more_info: 'En savoir plus',
-        reveal_me: 'Révéler',
         low: 'Plus petit', high: 'Plus grand',
         low_north_south: 'Sud', high_north_south: 'Nord',
         low_east_west: 'Ouest', high_east_west: 'Est',
@@ -110,11 +121,11 @@ const translations = {
         set_basic: 'Basic',
         set_basic_desc: 'Population, area, north/south, east/west',
         set_economics: 'Economics',
-        set_economics_desc: 'Basic + GDP, inflation, unemployment, internet, electricity',
+        set_economics_desc: 'Basic + GDP, inflation, unemployment, internet',
         set_energy: 'Energy',
-        set_energy_desc: 'Basic + consumption, renewables, nuclear, gas, coal',
+        set_energy_desc: 'Basic + consumption, renewables, hydro, gas, coal',
         set_fun: 'Advanced',
-        set_fun_desc: 'Basic + tourism, forests, pollution, alcohol, fertility',
+        set_fun_desc: 'Basic + forests, urban population, pollution, alcohol, fertility',
         set_all_periods: 'All periods',
         set_all_periods_desc: 'From 476 to 1999',
         set_moyen_age: 'Middle Ages',
@@ -138,7 +149,18 @@ const translations = {
         join_placeholder: 'Game code',
         join_button: 'Join',
         join_error: 'Game not found. Check the code.',
-        network_error: 'Cannot reach the game.',
+        network_error: 'Cannot reach the game. Try again.',
+        game_lost: 'This game no longer exists. Start a new one.',
+        game_full: 'Both teams are taken. Try again in a minute.',
+        leave_confirm: 'Leave the current game?',
+        new_tab: '(new tab)',
+        board_label: 'Cards on the board',
+        slot_before: 'Place before {card}',
+        slot_end: 'Place at the end',
+        placed_before: '{card} is before {next}.',
+        placed_end: '{card} is at the end.',
+        online_on: 'Code {code}, other team connected',
+        online_off: 'Code {code}, other team not connected',
         home_title: 'Back to menu',
         rules_title: 'Rules',
         change_category_title: 'Change category',
@@ -167,7 +189,6 @@ const translations = {
         replay_button: 'Play again',
         close_button: 'Got it!',
         more_info: 'Read more',
-        reveal_me: 'Reveal',
         low: 'Smaller', high: 'Larger',
         low_north_south: 'South', high_north_south: 'North',
         low_east_west: 'West', high_east_west: 'East',
@@ -205,6 +226,7 @@ function applyTranslations() {
     });
     $('language-btn').textContent = currentLanguage === 'fr' ? 'EN' : 'FR';
     $('language-btn').title = t('switch_language');
+    $('language-btn').setAttribute('aria-label', `${$('language-btn').textContent} – ${t('switch_language')}`);
     renderThemeOptions();
 }
 
@@ -247,8 +269,20 @@ async function api(endpoint, body = null) {
         const res = await fetch(`/api/${endpoint}`, options);
         return await res.json();
     } catch (err) {
-        return { error: t('network_error') };
+        return { error: t('network_error'), network: true };
     }
+}
+
+// Say what went wrong, in the open window if there is one
+function showError(result) {
+    if (result.error === 'No game in progress') {
+        goHome();
+        $('start-message').textContent = t('game_lost');
+    } else if (result.network) {
+        connectionLost = true;
+        (document.querySelector('dialog[open] .error') || $('status')).textContent = result.error;
+    }
+    // Otherwise the other phone acted first: the next poll refreshes the screen
 }
 
 // Send a player action, then show the new state
@@ -257,13 +291,14 @@ async function act(endpoint, params = {}) {
     isLoading = true;
     const result = await api(endpoint, { game_id: gameId, ...params });
     isLoading = false;
+    if (!gameState) return;
     if (result.error) {
-        // Online, the other phone may have acted first: the next poll refreshes the screen
-        console.warn(result.error);
+        showError(result);
         return;
     }
     gameState = result;
     render();
+    restoreFocus();
 }
 
 async function fetchState(id) {
@@ -275,15 +310,27 @@ async function poll() {
     const before = gameState;
     const state = await fetchState(gameId);
     // Ignore the answer if a player acted meanwhile
-    if (state.error || isLoading || gameState !== before) return;
-    const changed = JSON.stringify({ ...state, my_team: 0 }) !== JSON.stringify({ ...before, my_team: 0 });
-    const justJoined = state.other_present && !otherPresent;
+    if (isLoading || gameState !== before) return;
+    if (state.error) {
+        showError(state);
+        return;
+    }
+    if (!state.my_team) {
+        goHome();
+        $('start-message').textContent = t('game_full');
+        return;
+    }
+    // Who is connected only changes the code button, so that the player keeps their place
+    const content = (game) => JSON.stringify({ ...game, my_team: 0, other_present: 0 });
+    const changed = content(state) !== content(before) || connectionLost;
+    if (state.other_present && !otherPresent) toggleModal('invite-modal', false);
     myTeam = state.my_team;
     otherPresent = state.other_present;
-    if (justJoined) $('invite-modal').classList.add('hidden');
+    renderOnlineButton();
     if (changed) {
         gameState = state;
         render();
+        restoreFocus();
     }
 }
 
@@ -303,6 +350,7 @@ function openGame(state, online) {
     clearInterval(pollInterval);
     if (online) pollInterval = setInterval(poll, POLL_INTERVAL_MS);
     render();
+    restoreFocus();
 }
 
 async function startGame(online) {
@@ -332,9 +380,12 @@ async function restartGame() {
 
 async function joinGame(code) {
     const state = await fetchState(code.trim().toUpperCase());
-    if (state.error) {
-        $('start-message').textContent = t('join_error');
-        history.replaceState({}, '', '/');
+    const error = state.network ? state.error : state.error ? t('join_error') : !state.my_team ? t('game_full') : '';
+    $('start-message').textContent = error;
+    $('join-input').setAttribute('aria-invalid', Boolean(error));
+    if (error) {
+        if (!state.network) history.replaceState({}, '', '/');
+        $('join-input').focus();
         return;
     }
     currentLanguage = state.language;
@@ -347,9 +398,11 @@ function goHome() {
     gameState = null;
     gameId = null;
     history.replaceState({}, '', '/');
-    document.querySelectorAll('.modal').forEach((modal) => modal.classList.add('hidden'));
+    document.querySelectorAll('dialog').forEach((dialog) => dialog.close());
     $('game-screen').classList.add('hidden');
     $('start-screen').classList.remove('hidden');
+    $('start-message').textContent = '';
+    $('start-title').focus();
 }
 
 // Address the other phone can open ("localhost" only works on this computer)
@@ -364,7 +417,7 @@ async function showInvite() {
     $('invite-open').textContent = t(location.protocol === 'https:' ? 'invite_open' : 'invite_open_local');
     $('invite-code').textContent = gameId;
     $('invite-copy-btn').textContent = t('invite_copy');
-    $('invite-modal').classList.remove('hidden');
+    toggleModal('invite-modal', true);
     $('invite-address').textContent = await getShareOrigin();
 }
 
@@ -376,7 +429,7 @@ async function copyInviteLink() {
         // The clipboard API is not available over plain http on a local network
         const input = document.createElement('textarea');
         input.value = link;
-        document.body.appendChild(input);
+        $('invite-modal').appendChild(input);  // The rest of the page is inactive
         input.select();
         document.execCommand('copy');
         input.remove();
@@ -385,6 +438,22 @@ async function copyInviteLink() {
 }
 
 // ---------- Rendering ----------
+
+function toggleModal(id, open) {
+    if (open && !$(id).open) $(id).showModal();
+    if (!open && $(id).open) $(id).close();
+}
+
+// Rendering replaces the buttons: send the keyboard to the next useful one
+function restoreFocus() {
+    const active = document.activeElement;
+    const kept = active && active !== document.body && active.getClientRects().length > 0;
+    if (kept || document.querySelector('dialog[open]')) return;
+    const next = ['.to-reveal', '#validate-btn', '#continue-btn', '#hand-cards button']
+        .map((selector) => document.querySelector(selector))
+        .find((el) => el && el.getClientRects().length > 0);
+    (next || $('status')).focus({ preventScroll: true });
+}
 
 // Format hemisphere values with sign and direction
 function formatHemisphere(value, positiveLabel, negativeLabel) {
@@ -408,7 +477,6 @@ function formatValue(value, category) {
         mobile_subscriptions: ' /100',
         population_density: ' people/km²',
         percent: ' %',
-        tourism: { million: ' M', thousand: ' k' },
         air_pollution: ' ug/m3',
         energy_use: ' kg oe',
         alcohol: ' L',
@@ -421,7 +489,6 @@ function formatValue(value, category) {
         mobile_subscriptions: ' /100',
         population_density: ' hab/km²',
         percent: ' %',
-        tourism: { million: ' M', thousand: ' k' },
         air_pollution: ' ug/m3',
         energy_use: ' kg eq',
         alcohol: ' L',
@@ -460,16 +527,8 @@ function formatValue(value, category) {
     if (category === 'internet_users') {
         return num.toFixed(1) + units.percent;
     }
-    if (category === 'electricity_access') {
-        return num.toFixed(1) + units.percent;
-    }
     if (category === 'unemployment') {
         return num.toFixed(1) + units.percent;
-    }
-    if (category === 'tourism_arrivals') {
-        if (num >= 1e6) return (num / 1e6).toFixed(1) + units.tourism.million;
-        if (num >= 1e3) return (num / 1e3).toFixed(0) + units.tourism.thousand;
-        return num.toFixed(0);
     }
     if (category === 'forest_area') {
         return num.toFixed(1) + units.percent;
@@ -484,9 +543,6 @@ function formatValue(value, category) {
         return num.toFixed(1) + units.percent;
     }
     if (category === 'electricity_from_hydro') {
-        return num.toFixed(1) + units.percent;
-    }
-    if (category === 'electricity_from_nuclear') {
         return num.toFixed(1) + units.percent;
     }
     if (category === 'electricity_from_gas') {
@@ -511,7 +567,7 @@ function formatValue(value, category) {
         return formatHemisphere(value, 'N', 'S');
     }
     if (category === 'east_west') {
-        return formatHemisphere(value, 'E', 'W');
+        return formatHemisphere(value, 'E', currentLanguage === 'fr' ? 'O' : 'W');
     }
     return value.toString();
 }
@@ -535,8 +591,7 @@ function createCard(card, { onClick = null, showDetails = false, hiddenValue = f
     if (hiddenValue && card.value === undefined) addLine('span', 'value', '?');
     if (card.value !== undefined) {
         div.classList.add('revealed');
-        const text = gameState.theme === 'history' ? card.value : formatValue(card.value, gameState.category);
-        addLine('span', 'value', text);
+        addLine('span', 'value', cardValueText(card));
     }
     if (showDetails && card.description) addLine('span', 'description', card.description);
     if (showDetails && card.wikipedia_url) {
@@ -544,6 +599,7 @@ function createCard(card, { onClick = null, showDetails = false, hiddenValue = f
         link.href = card.wikipedia_url;
         link.target = '_blank';
         link.rel = 'noopener';
+        link.setAttribute('aria-label', `${t('more_info')} : ${card.name} ${t('new_tab')}`);
     }
     return div;
 }
@@ -551,13 +607,25 @@ function createCard(card, { onClick = null, showDetails = false, hiddenValue = f
 async function revealCard(index) {
     lastRevealed = index;
     await act('reveal-card', { index });
+    const card = gameState && gameState.board[index];
+    if (card && card.value !== undefined) $('announcer').textContent = `${card.name} : ${cardValueText(card)}`;
+}
+
+function cardValueText(card) {
+    return gameState.theme === 'history' ? card.value : formatValue(card.value, gameState.category);
 }
 
 function createSlot(index) {
     const slot = document.createElement('button');
     slot.className = 'slot';
     slot.textContent = '+';
-    slot.addEventListener('click', () => act('set-position', { position: index }));
+    const next = gameState.board[index];
+    slot.setAttribute('aria-label', next ? t('slot_before', { card: next.name }) : t('slot_end'));
+    slot.addEventListener('click', async () => {
+        const card = gameState.pending_card.name;
+        await act('set-position', { position: index });
+        $('announcer').textContent = next ? t('placed_before', { card, next: next.name }) : t('placed_end', { card });
+    });
     return slot;
 }
 
@@ -588,6 +656,7 @@ function renderBoard(canPlay) {
 
     const axis = gameState.theme === 'history' ? '_history'
         : ['north_south', 'east_west'].includes(gameState.category) ? `_${gameState.category}` : '';
+    $('board-cards').setAttribute('aria-label', t('board_label'));
     $('axis-low').textContent = t(`low${axis}`);
     $('axis-high').textContent = t(`high${axis}`);
 }
@@ -631,35 +700,43 @@ function renderModals() {
     const { phase, theme: gameTheme, final_player: finalPlayer, final_card: card, message, winner } = gameState;
 
     const asking = phase === 'final_question' && (!isOnline || myTeam === finalPlayer);
-    const questionModal = $('question-modal');
-    if (asking && questionModal.classList.contains('hidden')) {
-        $('question-input').value = '';
-        $('question-input').inputMode = gameTheme === 'history' ? 'numeric' : 'text';
-    }
-    questionModal.classList.toggle('hidden', !asking);
+    if (!asking) $('question-input').value = '';
+    $('question-input').inputMode = gameTheme === 'history' ? 'numeric' : 'text';
     if (asking) {
         $('question-title').textContent = t(`question_${gameTheme}`, {
             team: finalPlayer, tolerance: gameState.year_tolerance
         });
         $('question-card').textContent = gameTheme === 'geo' ? `${card.flag} ${card.name}` : card.name;
-        $('question-input').focus();
     }
+    toggleModal('question-modal', asking);
 
     const deciding = phase === 'capital_validation' && (!isOnline || myTeam === 3 - finalPlayer);
-    $('decision-modal').classList.toggle('hidden', !deciding);
     if (deciding) {
         $('decision-title').textContent = t('decision_title', { team: 3 - finalPlayer });
         $('decision-text').textContent = message;
     }
+    toggleModal('decision-modal', deciding);
 
-    $('gameover-modal').classList.toggle('hidden', phase !== 'game_over');
     if (phase === 'game_over') {
         $('winner-text').textContent = t('winner_text', { team: winner });
         $('gameover-message').textContent = message;
     }
+    toggleModal('gameover-modal', phase === 'game_over');
+}
+
+function renderOnlineButton() {
+    const label = t(otherPresent ? 'online_on' : 'online_off', { code: gameId });
+    $('online-btn').classList.toggle('hidden', !isOnline);
+    $('online-btn').classList.toggle('connected', otherPresent);
+    $('online-btn').textContent = gameId;
+    $('online-btn').title = label;
+    $('online-btn').setAttribute('aria-label', label);
 }
 
 function render() {
+    connectionLost = false;
+    $('announcer').textContent = '';
+    document.querySelectorAll('.error').forEach((el) => { el.textContent = ''; });
     const { phase, current_player: current } = gameState;
     const canPlay = !isOnline || myTeam === current;
     // One phone: the team whose turn it is. Two phones: always this phone's team.
@@ -668,9 +745,7 @@ function render() {
     $('game-screen').dataset.theme = gameState.theme;
     $('category-name').textContent = gameState.category_label;
     $('change-category-btn').classList.toggle('hidden', !gameState.can_change_category || !canPlay);
-    $('online-btn').classList.toggle('hidden', !isOnline);
-    $('online-btn').classList.toggle('connected', otherPresent);
-    $('online-btn').textContent = gameId;
+    renderOnlineButton();
 
     renderOpponent(3 - team);
     renderBoard(canPlay);
@@ -697,15 +772,16 @@ function render() {
 // ---------- Rules ----------
 
 async function showRules() {
-    const res = await fetch(`/api/rules?lang=${currentLanguage}`);
-    const lines = (await res.text()).split('\n').filter((line) => line.trim());
+    const res = await fetch(`/api/rules?lang=${currentLanguage}`).catch(() => null);
+    const lines = (res && res.ok ? await res.text() : t('network_error')).split('\n').filter((line) => line.trim());
     $('rules-content').replaceChildren(...lines.map((line) => {
         const tag = line.startsWith('# ') ? 'h2' : line.startsWith('## ') ? 'h3' : 'p';
         const el = document.createElement(tag);
         el.textContent = line.replace(/^#+ /, '');
         return el;
     }));
-    $('rules-modal').classList.remove('hidden');
+    toggleModal('rules-modal', true);
+    $('rules-content').parentElement.scrollTop = 0;
 }
 
 // ---------- Event listeners ----------
@@ -733,13 +809,15 @@ $('join-form').addEventListener('submit', (e) => {
     if ($('join-input').value.trim()) joinGame($('join-input').value);
 });
 
-$('home-btn').addEventListener('click', goHome);
+$('home-btn').addEventListener('click', () => {
+    if (confirm(t('leave_confirm'))) goHome();
+});
 $('gameover-home-btn').addEventListener('click', goHome);
 $('restart-btn').addEventListener('click', restartGame);
 $('rules-btn').addEventListener('click', showRules);
-$('close-rules-btn').addEventListener('click', () => $('rules-modal').classList.add('hidden'));
+$('close-rules-btn').addEventListener('click', () => toggleModal('rules-modal', false));
 $('online-btn').addEventListener('click', showInvite);
-$('invite-close-btn').addEventListener('click', () => $('invite-modal').classList.add('hidden'));
+$('invite-close-btn').addEventListener('click', () => toggleModal('invite-modal', false));
 $('invite-copy-btn').addEventListener('click', copyInviteLink);
 $('opponent-btn').addEventListener('click', () => {
     opponentVisible = !opponentVisible;
@@ -761,6 +839,12 @@ $('question-form').addEventListener('submit', (e) => {
 $('question-skip').addEventListener('click', () => act('final-answer', { answer: '' }));
 $('accept-btn').addEventListener('click', () => act('capital-decision', { accepted: true }));
 $('refuse-btn').addEventListener('click', () => act('capital-decision', { accepted: false }));
+
+// The game needs an answer in these windows: Escape does not close them
+['question-modal', 'decision-modal', 'gameover-modal'].forEach((id) => {
+    $(id).addEventListener('cancel', (e) => e.preventDefault());
+    $(id).addEventListener('close', () => { if (gameState) renderModals(); });
+});
 
 applyTranslations();
 const joinCode = new URLSearchParams(location.search).get('join');

@@ -284,7 +284,7 @@
   {
     "name": "Arménie",
     "name_en": "Armenia",
-    "capital": "Yerevan",
+    "capital": "Erevan",
     "flag": "🇦🇲",
     "iso2": "AM",
     "iso3": "ARM",
@@ -316,7 +316,8 @@
     "fertility_rate": 1.9,
     "capital_en": "Yerevan",
     "capital_variants": [
-      "Yerevan"
+      "Yerevan",
+      "Erevan"
     ],
     "north_south": 40.0,
     "east_west": 45.0
@@ -406,7 +407,7 @@
   {
     "name": "Azerbaïdjan",
     "name_en": "Azerbaijan",
-    "capital": "Baku",
+    "capital": "Bakou",
     "flag": "🇦🇿",
     "iso2": "AZ",
     "iso3": "AZE",
@@ -438,7 +439,8 @@
     "fertility_rate": 1.55,
     "capital_en": "Baku",
     "capital_variants": [
-      "Baku"
+      "Baku",
+      "Bakou"
     ],
     "north_south": 40.5,
     "east_west": 47.5
@@ -688,7 +690,7 @@
   {
     "name": "Bhoutan",
     "name_en": "Bhutan",
-    "capital": "Thimphu",
+    "capital": "Thimphou",
     "flag": "🇧🇹",
     "iso2": "BT",
     "iso3": "BTN",
@@ -720,7 +722,8 @@
     "fertility_rate": 1.462,
     "capital_en": "Thimphu",
     "capital_variants": [
-      "Thimphu"
+      "Thimphu",
+      "Thimphou"
     ],
     "north_south": 27.5,
     "east_west": 90.5
@@ -760,7 +763,8 @@
     "fertility_rate": 2.115,
     "capital_en": "Naypyidaw",
     "capital_variants": [
-      "Naypyidaw"
+      "Naypyidaw",
+      "Nay Pyi Taw"
     ],
     "north_south": 22.0,
     "east_west": 98.0
@@ -1331,7 +1335,7 @@
   {
     "name": "Chypre",
     "name_en": "Cyprus",
-    "capital": "Nicosia",
+    "capital": "Nicosie",
     "flag": "🇨🇾",
     "iso2": "CY",
     "iso3": "CYP",
@@ -1363,7 +1367,8 @@
     "fertility_rate": 1.389,
     "capital_en": "Nicosia",
     "capital_variants": [
-      "Nicosia"
+      "Nicosia",
+      "Nicosie"
     ],
     "north_south": 35.0,
     "east_west": 33.0
@@ -2137,7 +2142,7 @@
   {
     "name": "Guatemala",
     "name_en": "Guatemala",
-    "capital": "Guatemala City",
+    "capital": "Guatemala",
     "flag": "🇬🇹",
     "iso2": "GT",
     "iso3": "GTM",
@@ -2169,7 +2174,8 @@
     "fertility_rate": 2.311,
     "capital_en": "Guatemala City",
     "capital_variants": [
-      "Guatemala City"
+      "Guatemala City",
+      "Guatemala"
     ],
     "north_south": 15.5,
     "east_west": -90.25
@@ -2257,7 +2263,7 @@
   {
     "name": "Géorgie",
     "name_en": "Georgia",
-    "capital": "Tbilisi",
+    "capital": "Tbilissi",
     "flag": "🇬🇪",
     "iso2": "GE",
     "iso3": "GEO",
@@ -2289,7 +2295,8 @@
     "fertility_rate": 1.81,
     "capital_en": "Tbilisi",
     "capital_variants": [
-      "Tbilisi"
+      "Tbilisi",
+      "Tbilissi"
     ],
     "north_south": 42.0,
     "east_west": 43.5
@@ -2940,7 +2947,7 @@
   {
     "name": "Kirghizistan",
     "name_en": "Kyrgyzstan",
-    "capital": "Bishkek",
+    "capital": "Bichkek",
     "flag": "🇰🇬",
     "iso2": "KG",
     "iso3": "KGZ",
@@ -2972,7 +2979,8 @@
     "fertility_rate": 2.7,
     "capital_en": "Bishkek",
     "capital_variants": [
-      "Bishkek"
+      "Bishkek",
+      "Bichkek"
     ],
     "north_south": 41.0,
     "east_west": 75.0
@@ -2980,7 +2988,7 @@
   {
     "name": "Koweït",
     "name_en": "Kuwait",
-    "capital": "Kuwait City",
+    "capital": "Koweït",
     "flag": "🇰🇼",
     "iso2": "KW",
     "iso3": "KWT",
@@ -3012,7 +3020,9 @@
     "fertility_rate": 1.524,
     "capital_en": "Kuwait City",
     "capital_variants": [
-      "Kuwait City"
+      "Kuwait City",
+      "Koweït",
+      "Koweït City"
     ],
     "north_south": 29.5,
     "east_west": 45.75
@@ -3461,7 +3471,7 @@
   {
     "name": "Malte",
     "name_en": "Malta",
-    "capital": "Valletta",
+    "capital": "La Valette",
     "flag": "🇲🇹",
     "iso2": "MT",
     "iso3": "MLT",
@@ -3493,7 +3503,9 @@
     "fertility_rate": 1.06,
     "capital_en": "Valletta",
     "capital_variants": [
-      "Valletta"
+      "Valletta",
+      "La Valette",
+      "Valette"
     ],
     "north_south": 35.9375,
     "east_west": 14.3754
@@ -3615,7 +3627,8 @@
     "fertility_rate": 1.731,
     "capital_en": "Chișinău",
     "capital_variants": [
-      "Chișinău"
+      "Chișinău",
+      "Kichinev"
     ],
     "north_south": 47.0,
     "east_west": 29.0
@@ -3623,7 +3636,7 @@
   {
     "name": "Mongolie",
     "name_en": "Mongolia",
-    "capital": "Ulan Bator",
+    "capital": "Oulan-Bator",
     "flag": "🇲🇳",
     "iso2": "MN",
     "iso3": "MNG",
@@ -3655,7 +3668,9 @@
     "fertility_rate": 2.7,
     "capital_en": "Ulan Bator",
     "capital_variants": [
-      "Ulan Bator"
+      "Ulan Bator",
+      "Oulan-Bator",
+      "Ulaanbaatar"
     ],
     "north_south": 46.0,
     "east_west": 105.0
@@ -4024,7 +4039,7 @@
   {
     "name": "Oman",
     "name_en": "Oman",
-    "capital": "Muscat",
+    "capital": "Mascate",
     "flag": "🇴🇲",
     "iso2": "OM",
     "iso3": "OMN",
@@ -4056,7 +4071,8 @@
     "fertility_rate": 2.525,
     "capital_en": "Muscat",
     "capital_variants": [
-      "Muscat"
+      "Muscat",
+      "Mascate"
     ],
     "north_south": 21.0,
     "east_west": 57.0
@@ -4104,7 +4120,7 @@
   {
     "name": "Ouzbékistan",
     "name_en": "Uzbekistan",
-    "capital": "Tashkent",
+    "capital": "Tachkent",
     "flag": "🇺🇿",
     "iso2": "UZ",
     "iso3": "UZB",
@@ -4136,7 +4152,8 @@
     "fertility_rate": 3.5,
     "capital_en": "Tashkent",
     "capital_variants": [
-      "Tashkent"
+      "Tashkent",
+      "Tachkent"
     ],
     "north_south": 41.0,
     "east_west": 64.0
@@ -4184,7 +4201,7 @@
   {
     "name": "Panama",
     "name_en": "Panama",
-    "capital": "Panama City",
+    "capital": "Panama",
     "flag": "🇵🇦",
     "iso2": "PA",
     "iso3": "PAN",
@@ -4216,7 +4233,9 @@
     "fertility_rate": 2.119,
     "capital_en": "Panama City",
     "capital_variants": [
-      "Panama City"
+      "Panama City",
+      "Panama",
+      "Panama Ciudad"
     ],
     "north_south": 9.0,
     "east_west": -80.0
@@ -4674,7 +4693,7 @@
   {
     "name": "République dominicaine",
     "name_en": "Dominican Republic",
-    "capital": "Santo Domingo",
+    "capital": "Saint-Domingue",
     "flag": "🇩🇴",
     "iso2": "DO",
     "iso3": "DOM",
@@ -4706,7 +4725,8 @@
     "fertility_rate": 2.243,
     "capital_en": "Santo Domingo",
     "capital_variants": [
-      "Santo Domingo"
+      "Santo Domingo",
+      "Saint-Domingue"
     ],
     "north_south": 19.0,
     "east_west": -70.66666666
@@ -5107,7 +5127,8 @@
     "fertility_rate": 1.974,
     "capital_en": "Sri Jayawardenepura Kotte",
     "capital_variants": [
-      "Sri Jayawardenepura Kotte"
+      "Sri Jayawardenepura Kotte",
+      "Kotte"
     ],
     "north_south": 7.0,
     "east_west": 81.0
@@ -5234,7 +5255,7 @@
     "east_west": 15.0
   },
   {
-    "name": "Swaziland",
+    "name": "Eswatini",
     "name_en": "Eswatini",
     "capital": "Mbabane",
     "flag": "🇸🇿",
@@ -5276,7 +5297,7 @@
   {
     "name": "Syrie",
     "name_en": "Syria",
-    "capital": "Damascus",
+    "capital": "Damas",
     "flag": "🇸🇾",
     "iso2": "SY",
     "iso3": "SYR",
@@ -5308,7 +5329,8 @@
     "fertility_rate": 2.712,
     "capital_en": "Damascus",
     "capital_variants": [
-      "Damascus"
+      "Damascus",
+      "Damas"
     ],
     "north_south": 35.0,
     "east_west": 38.0
@@ -5396,7 +5418,7 @@
   {
     "name": "Tadjikistan",
     "name_en": "Tajikistan",
-    "capital": "Dushanbe",
+    "capital": "Douchanbé",
     "flag": "🇹🇯",
     "iso2": "TJ",
     "iso3": "TJK",
@@ -5428,7 +5450,8 @@
     "fertility_rate": 3.072,
     "capital_en": "Dushanbe",
     "capital_variants": [
-      "Dushanbe"
+      "Dushanbe",
+      "Douchanbé"
     ],
     "north_south": 39.0,
     "east_west": 71.0
@@ -5717,7 +5740,7 @@
   {
     "name": "Trinité-et-Tobago",
     "name_en": "Trinidad and Tobago",
-    "capital": "Port of Spain",
+    "capital": "Port-d'Espagne",
     "flag": "🇹🇹",
     "iso2": "TT",
     "iso3": "TTO",
@@ -5749,7 +5772,8 @@
     "fertility_rate": 1.532,
     "capital_en": "Port of Spain",
     "capital_variants": [
-      "Port of Spain"
+      "Port of Spain",
+      "Port-d'Espagne"
     ],
     "north_south": 10.6918,
     "east_west": -61.2225
@@ -5918,7 +5942,7 @@
   {
     "name": "Vanuatu",
     "name_en": "Vanuatu",
-    "capital": "Port Vila",
+    "capital": "Port-Vila",
     "flag": "🇻🇺",
     "iso2": "VU",
     "iso3": "VUT",
@@ -5950,7 +5974,8 @@
     "fertility_rate": 3.596,
     "capital_en": "Port Vila",
     "capital_variants": [
-      "Port Vila"
+      "Port Vila",
+      "Port-Vila"
     ],
     "north_south": -16.0,
     "east_west": 167.0
@@ -6039,7 +6064,7 @@
   {
     "name": "Yémen",
     "name_en": "Yemen",
-    "capital": "Sana'a",
+    "capital": "Sanaa",
     "flag": "🇾🇪",
     "iso2": "YE",
     "iso3": "YEM",
@@ -6071,7 +6096,8 @@
     "fertility_rate": 4.59,
     "capital_en": "Sana'a",
     "capital_variants": [
-      "Sana'a"
+      "Sana'a",
+      "Sanaa"
     ],
     "north_south": 15.0,
     "east_west": 48.0
@@ -6315,7 +6341,8 @@
     "capital_en": "Washington, D.C.",
     "capital_variants": [
       "Washington, D.C.",
-      "Washington"
+      "Washington",
+      "Washington DC"
     ],
     "north_south": 38.0,
     "east_west": -97.0
@@ -6364,7 +6391,7 @@
   {
     "name": "Île Maurice",
     "name_en": "Mauritius",
-    "capital": "Port Louis",
+    "capital": "Port-Louis",
     "flag": "🇲🇺",
     "iso2": "MU",
     "iso3": "MUS",
@@ -6396,7 +6423,8 @@
     "fertility_rate": 1.39,
     "capital_en": "Port Louis",
     "capital_variants": [
-      "Port Louis"
+      "Port Louis",
+      "Port-Louis"
     ],
     "north_south": -20.28333333,
     "east_west": 57.55

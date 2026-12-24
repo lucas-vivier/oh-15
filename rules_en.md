@@ -6,7 +6,7 @@ Be the first team to play all your cards.
 ## On your turn
 Place a card in the right spot: smallest to largest in geography, oldest to most recent in history.
 Not sure? Bluff. The values stay hidden.
-Until a card has been played, 🔄 changes the category (geography).
+Until a card has been played, the button next to the title changes the category (geography).
 
 ## Levels
 Easy: the best-known cards. Medium and hard add more.

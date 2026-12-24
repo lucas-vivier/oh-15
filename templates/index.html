@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oh 15% !</title>
-    <link rel="stylesheet" href="/static/style.css?v=5">
+    <link rel="stylesheet" href="/static/style.css?v=6">
     <meta name="theme-color" content="#17463c">
 </head>
 <body>
     <!-- Start screen -->
     <main id="start-screen" class="screen">
         <button id="language-btn" class="icon-btn"></button>
-        <h1>Oh 15%&nbsp;!</h1>
+        <h1 id="start-title" tabindex="-1">Oh 15%&nbsp;!</h1>
         <p class="subtitle" data-i18n="subtitle"></p>
 
         <div class="theme-chooser">
@@ -41,7 +41,7 @@
         <button id="start-btn" class="btn btn-primary" data-i18n="start_button"></button>
         <button id="start-online-btn" class="btn btn-secondary" data-i18n="start_online_button"></button>
         <form id="join-form">
-            <input id="join-input" maxlength="4" autocomplete="off" autocapitalize="characters" data-i18n-placeholder="join_placeholder" data-i18n-label="join_placeholder">
+            <input id="join-input" maxlength="4" autocomplete="off" autocapitalize="characters" data-i18n-placeholder="join_placeholder" data-i18n-label="join_placeholder" aria-describedby="start-message">
             <button class="btn btn-secondary" data-i18n="join_button"></button>
         </form>
         <p id="start-message" class="hint" role="status"></p>
@@ -50,7 +50,7 @@
     <!-- Game screen -->
     <main id="game-screen" class="screen hidden">
         <header class="top-bar">
-            <h2 id="category-name"></h2>
+            <h1 id="category-name"></h1>
             <button id="change-category-btn" class="icon-btn" data-i18n-label="change_category_title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/></svg></button>
             <span class="spacer"></span>
             <button id="online-btn" class="online-btn hidden"></button>
@@ -64,14 +64,15 @@
         </section>
 
         <section id="board-area">
-            <div id="board-cards"></div>
+            <div id="board-cards" tabindex="0" role="group"></div>
             <div class="board-axis"><span id="axis-low"></span><span id="axis-high"></span></div>
         </section>
 
-        <p id="status" role="status"></p>
+        <p id="status" role="status" tabindex="-1"></p>
+        <p id="announcer" role="status" class="sr-only"></p>
 
         <section id="hand-area">
-            <h3 id="hand-label"></h3>
+            <h2 id="hand-label"></h2>
             <div id="hand-cards"></div>
         </section>
 
@@ -84,40 +85,43 @@
     </main>
 
     <!-- Final question: capital or year -->
-    <div id="question-modal" class="modal hidden">
+    <dialog id="question-modal" class="modal" aria-labelledby="question-title">
         <form id="question-form" class="modal-content">
             <h2 id="question-title"></h2>
             <p id="question-card"></p>
-            <input id="question-input" autocomplete="off">
+            <input id="question-input" autocomplete="off" maxlength="100" aria-labelledby="question-title question-card" autofocus>
+            <p class="error" role="alert"></p>
             <button class="btn btn-primary" data-i18n="validate_button"></button>
             <button type="button" id="question-skip" class="btn btn-secondary" data-i18n="dont_know_button"></button>
         </form>
-    </div>
+    </dialog>
 
     <!-- The opponent accepts or refuses a wrong capital -->
-    <div id="decision-modal" class="modal hidden">
+    <dialog id="decision-modal" class="modal" aria-labelledby="decision-title">
         <div class="modal-content">
-            <h2 id="decision-title"></h2>
+            <h2 id="decision-title" tabindex="-1" autofocus></h2>
             <p id="decision-text"></p>
+            <p class="error" role="alert"></p>
             <button id="accept-btn" class="btn btn-primary" data-i18n="accept_button"></button>
             <button id="refuse-btn" class="btn btn-danger" data-i18n="refuse_button"></button>
         </div>
-    </div>
+    </dialog>
 
     <!-- Game over -->
-    <div id="gameover-modal" class="modal hidden">
+    <dialog id="gameover-modal" class="modal" aria-labelledby="winner-text">
         <div class="modal-content">
-            <h2 id="winner-text"></h2>
+            <h2 id="winner-text" tabindex="-1" autofocus></h2>
             <p id="gameover-message"></p>
+            <p class="error" role="alert"></p>
             <button id="restart-btn" class="btn btn-primary" data-i18n="replay_button"></button>
             <button id="gameover-home-btn" class="btn btn-secondary" data-i18n="home_title"></button>
         </div>
-    </div>
+    </dialog>
 
     <!-- Invitation to play on a second phone -->
-    <div id="invite-modal" class="modal hidden">
+    <dialog id="invite-modal" class="modal" aria-labelledby="invite-title">
         <div class="modal-content">
-            <h2 data-i18n="invite_title"></h2>
+            <h2 id="invite-title" tabindex="-1" autofocus data-i18n="invite_title"></h2>
             <p id="invite-open"></p>
             <p id="invite-address" class="invite-address"></p>
             <p data-i18n="invite_code"></p>
@@ -125,16 +129,16 @@
             <button id="invite-copy-btn" class="btn btn-secondary" data-i18n="invite_copy"></button>
             <button id="invite-close-btn" class="btn btn-primary" data-i18n="close_button"></button>
         </div>
-    </div>
+    </dialog>
 
     <!-- Rules -->
-    <div id="rules-modal" class="modal hidden">
+    <dialog id="rules-modal" class="modal" aria-label="" data-i18n-label="rules_title">
         <div class="modal-content">
-            <div id="rules-content"></div>
+            <div id="rules-content" tabindex="-1" autofocus></div>
             <button id="close-rules-btn" class="btn btn-primary" data-i18n="close_button"></button>
         </div>
-    </div>
+    </dialog>
 
-    <script src="/static/app.js?v=6"></script>
+    <script src="/static/app.js?v=7"></script>
 </body>
 </html>

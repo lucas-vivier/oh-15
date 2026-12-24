@@ -8,17 +8,14 @@
     "population_density",
     "inflation",
     "internet_users",
-    "electricity_access",
     "unemployment",
     "north_south",
     "east_west",
-    "tourism_arrivals",
     "forest_area",
     "urban_population",
     "air_pollution",
     "renewable_electricity",
     "electricity_from_hydro",
-    "electricity_from_nuclear",
     "electricity_from_gas",
     "electricity_from_oil",
     "electricity_from_coal",
@@ -101,13 +98,13 @@
     },
     {
       "id": "tourism_arrivals",
-      "label": "Arrivees touristiques",
+      "label": "Arrivées touristiques",
       "source": "wb",
       "indicator": "ST.INT.ARVL"
     },
     {
       "id": "forest_area",
-      "label": "Zone forestiere (%)",
+      "label": "Zone forestière (%)",
       "source": "wb",
       "indicator": "AG.LND.FRST.ZS"
     },
@@ -125,43 +122,43 @@
     },
     {
       "id": "renewable_electricity",
-      "label": "Electricite renouvelable (%)",
+      "label": "Électricité renouvelable (%)",
       "source": "wb",
       "indicator": "EG.ELC.RNEW.ZS"
     },
     {
       "id": "electricity_from_hydro",
-      "label": "Electricite hydraulique (%)",
+      "label": "Électricité hydraulique (%)",
       "source": "wb",
       "indicator": "EG.ELC.HYRO.ZS"
     },
     {
       "id": "electricity_from_nuclear",
-      "label": "Electricite nucleaire (%)",
+      "label": "Électricité nucléaire (%)",
       "source": "wb",
       "indicator": "EG.ELC.NUCL.ZS"
     },
     {
       "id": "electricity_from_gas",
-      "label": "Electricite gaz (%)",
+      "label": "Électricité gaz (%)",
       "source": "wb",
       "indicator": "EG.ELC.NGAS.ZS"
     },
     {
       "id": "electricity_from_oil",
-      "label": "Electricite petrole (%)",
+      "label": "Électricité pétrole (%)",
       "source": "wb",
       "indicator": "EG.ELC.PETR.ZS"
     },
     {
       "id": "electricity_from_coal",
-      "label": "Electricite charbon (%)",
+      "label": "Électricité charbon (%)",
       "source": "wb",
       "indicator": "EG.ELC.COAL.ZS"
     },
     {
       "id": "energy_use_per_capita",
-      "label": "Consommation d'energie (kg eq petrole/hab)",
+      "label": "Consommation d'énergie (kg eq pétrole/hab)",
       "source": "wb",
       "indicator": "EG.USE.PCAP.KG.OE"
     },
@@ -173,7 +170,7 @@
     },
     {
       "id": "fertility_rate",
-      "label": "Fertilite (enfants par femme)",
+      "label": "Fertilité (enfants par femme)",
       "source": "wb",
       "indicator": "SP.DYN.TFRT.IN"
     }
@@ -191,7 +188,7 @@
     },
     {
       "id": "economics",
-      "label": "Economie",
+      "label": "Économie",
       "categories": [
         "population",
         "area",
@@ -200,13 +197,12 @@
         "gdp",
         "inflation",
         "internet_users",
-        "electricity_access",
         "unemployment"
       ]
     },
     {
       "id": "energy",
-      "label": "Energie",
+      "label": "Énergie",
       "categories": [
         "population",
         "area",
@@ -215,7 +211,6 @@
         "energy_use_per_capita",
         "renewable_electricity",
         "electricity_from_hydro",
-        "electricity_from_nuclear",
         "electricity_from_gas",
         "electricity_from_oil",
         "electricity_from_coal"
@@ -223,13 +218,12 @@
     },
     {
       "id": "fun",
-      "label": "Advanced",
+      "label": "Avancé",
       "categories": [
         "population",
         "area",
         "north_south",
         "east_west",
-        "tourism_arrivals",
         "forest_area",
         "urban_population",
         "air_pollution",

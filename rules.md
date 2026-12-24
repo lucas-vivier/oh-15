@@ -6,7 +6,7 @@
 ## À votre tour
 Posez une carte au bon endroit : du plus petit au plus grand en géographie, du plus ancien au plus récent en histoire.
 Vous hésitez ? Bluffez. Les valeurs restent cachées.
-Tant qu'aucune carte n'est posée, 🔄 change la catégorie (géographie).
+Tant qu'aucune carte n'est posée, le bouton à côté du titre change la catégorie (géographie).
 
 ## Niveaux
 Facile : les cartes les plus connues. Moyen et difficile en ajoutent d'autres.

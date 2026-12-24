@@ -32,7 +32,7 @@ def fetch_rest_countries() -> dict:
     params = {
         "fields": "name,cca2,cca3,translations,capital,region,area,population,latlng",
     }
-    headers = {"User-Agent": "GeoBluff/1.0 (+https://restcountries.com)"}
+    headers = {"User-Agent": "Oh15/1.0 (+https://restcountries.com)"}
     response = requests.get(url, params=params, headers=headers, timeout=60)
     if response.status_code == 400:
         response = requests.get(url, headers=headers, timeout=60)
@@ -117,6 +117,26 @@ def fetch_world_bank(indicator: str, name: str) -> dict:
 
 # Capitales en français (principales traductions)
 CAPITALES_FR = {
+    "ARM": "Erevan",
+    "AZE": "Bakou",
+    "BTN": "Thimphou",
+    "CYP": "Nicosie",
+    "GTM": "Guatemala",
+    "GEO": "Tbilissi",
+    "KGZ": "Bichkek",
+    "KWT": "Koweït",
+    "MLT": "La Valette",
+    "MNG": "Oulan-Bator",
+    "OMN": "Mascate",
+    "UZB": "Tachkent",
+    "PAN": "Panama",
+    "DOM": "Saint-Domingue",
+    "SYR": "Damas",
+    "TJK": "Douchanbé",
+    "TTO": "Port-d'Espagne",
+    "VUT": "Port-Vila",
+    "YEM": "Sanaa",
+    "MUS": "Port-Louis",
     "AFG": "Kaboul", "DEU": "Berlin", "SAU": "Riyad", "ARE": "Abou Dabi",
     "CHN": "Pékin", "JPN": "Tokyo", "KOR": "Séoul", "GBR": "Londres",
     "ESP": "Madrid", "ITA": "Rome", "FRA": "Paris", "BEL": "Bruxelles",
@@ -139,6 +159,14 @@ CAPITALES_FR = {
 
 # Variantes acceptables des capitales (pour tolérance)
 CAPITALE_VARIANTES = {
+    "Oulan-Bator": ["Ulaanbaatar"],
+    "Washington": ["Washington DC"],
+    "Koweït": ["Koweït City"],
+    "Panama": ["Panama Ciudad"],
+    "La Valette": ["Valette"],
+    "Sri Jayawardenepura Kotte": ["Kotte"],
+    "Naypyidaw": ["Nay Pyi Taw"],
+    "Chișinău": ["Kichinev"],
     "Pékin": ["Pekin", "Beijing"],
     "Séoul": ["Seoul"],
     "Le Caire": ["Cairo", "Caire"],

@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import JSONResponse, PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import game
 
@@ -38,7 +38,7 @@ class BluffRequest(BaseModel):
 
 class AnswerRequest(BaseModel):
     game_id: str
-    answer: str
+    answer: str = Field(max_length=100)
 
 
 class PositionRequest(BaseModel):
@@ -64,11 +64,6 @@ class NewGameRequest(BaseModel):
     language: Optional[str] = None
     game_id: Optional[str] = None
     category_set: Optional[str] = None
-
-
-class SetLanguageRequest(BaseModel):
-    game_id: Optional[str] = None
-    language: str
 
 
 class ChangeCategoryRequest(BaseModel):
@@ -107,13 +102,10 @@ async def network_address():
 @app.post("/api/new-game")
 async def new_game(req: NewGameRequest):
     """Start a new game."""
-    return game.new_game(**req.model_dump())
-
-
-@app.post("/api/set-language")
-async def set_language(req: SetLanguageRequest):
-    """Set current language for the game."""
-    return game.set_language(req.game_id, req.language)
+    result = game.new_game(**req.model_dump())
+    if "error" in result:
+        return JSONResponse(result, status_code=404)
+    return result
 
 
 @app.get("/api/game-state")

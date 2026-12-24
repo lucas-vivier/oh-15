@@ -6,7 +6,7 @@
 :root {
     --felt: #17463c;
     --felt-dark: #0f342c;
-    --felt-line: #5f897d;
+    --felt-line: #74a092;
     --felt-text: #d3e2dc;
     --ivory: #fffcf4;
     --ivory-dark: #ebe5d5;
@@ -15,7 +15,7 @@
     --bluff: #ff7a3d;
     --team1: #f6cf5b;
     --team2: #a5d3ee;
-    --card-width: 108px;
+    --card-width: 6.75rem;
 }
 
 body {
@@ -29,7 +29,10 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 3px solid var(--team1); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
 .hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html { scroll-padding-bottom: 5rem; }
 
 .screen {
     max-width: 640px;
@@ -75,6 +78,7 @@ input, select {
     border: 0;
     border-radius: 8px;
     background: var(--felt-dark);
+    box-shadow: inset 0 0 0 1.5px var(--felt-line);
 }
 input::placeholder { color: var(--felt-text); opacity: 1; }
 select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d3e2dc' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.75rem center; }
@@ -87,10 +91,11 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 #start-screen .subtitle { color: var(--felt-text); font-size: 1.1rem; max-width: 20em; }
 #language-btn { position: absolute; top: 0.75rem; right: 1rem; font-size: 0.95rem; }
 
-.theme-chooser { display: flex; justify-content: center; margin: 1.4rem 0 0.6rem; }
+.theme-chooser { display: flex; flex-wrap: wrap; justify-content: center; margin: 1.4rem 0 0.6rem; }
 .theme-btn {
-    width: 150px;
-    height: 160px;
+    flex: 1 1 8rem;
+    max-width: 9.375rem;
+    min-height: 10rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -109,8 +114,9 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 .theme-btn[aria-pressed="true"] { background: var(--ivory); color: var(--ink); transform: translateY(-14px) rotate(-2deg); z-index: 1; }
 .theme-btn + .theme-btn[aria-pressed="true"] { transform: translateY(-14px) rotate(2deg); }
 
-.field { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.field select { width: 58%; }
+.field { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; }
+.field span { flex: 1 1 6rem; }
+.field select { width: 58%; min-width: 9rem; }
 #category-set-desc, #level-desc { margin: -0.4rem 0 0 42%; padding-left: 0.75rem; }
 #category-set-desc:empty { display: none; }
 #start-btn { margin-top: 0.5rem; }
@@ -121,9 +127,9 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 
 /* Game screen */
 .top-bar { display: flex; align-items: center; gap: 0.15rem; min-height: 44px; margin-right: -0.6rem; }
-.top-bar h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.top-bar h1 { min-width: 0; overflow-wrap: anywhere; font-size: 1.45rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
 .spacer { flex: 1; }
-.online-btn { min-height: 44px; padding: 0 0.5rem; font-weight: 700; }
+.online-btn { white-space: nowrap; min-height: 44px; padding: 0 0.5rem; font-weight: 700; }
 .online-btn::before {
     content: '';
     display: inline-block;
@@ -156,7 +162,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 
 /* Board: the cards stand on a graduated ruler */
 #board-area { margin: 0 -1rem; padding: 0.75rem 0 0.6rem; background: var(--felt-dark); }
-#board-cards { display: flex; align-items: flex-end; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 1rem 0; scrollbar-width: none; }
+#board-cards { display: flex; align-items: flex-end; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 1rem 0; scrollbar-width: thin; scrollbar-color: var(--felt-line) transparent; }
 #board-cards > * { position: relative; margin-bottom: 16px; }
 #board-cards > *::after {
     content: '';
@@ -187,6 +193,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 #hand-area:not(.active) #hand-cards { opacity: 0.6; }
 
 .action-bar {
+    flex-wrap: wrap;
     position: sticky;
     bottom: 0;
     display: flex;
@@ -226,7 +233,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 }
 .card.revealed .value { background: var(--ink); color: var(--ivory); }
 .card .description { font-size: 0.85rem; color: var(--ink-light); line-height: 1.25; }
-.card .more-link { font-size: 0.85rem; padding: 0.3rem 0; color: var(--felt); }
+.card .more-link { font-size: 0.85rem; padding: 0.6rem 0; color: var(--felt); }
 .card.reference { background: var(--ivory-dark); }
 .card.reference .value { background: var(--ivory); }
 .card.reference.revealed .value { background: var(--ink); }
@@ -234,7 +241,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 .card.to-reveal .value { background: var(--team1); color: var(--ink); }
 .card.flip { animation: flip 0.35s ease-out; }
 
-#game-screen[data-theme="history"] { --card-width: 146px; }
+#game-screen[data-theme="history"] { --card-width: 9.125rem; }
 #game-screen[data-theme="history"] .card { min-height: 104px; }
 #game-screen[data-theme="history"] .name { font-size: 1.05rem; }
 #game-screen[data-theme="history"] .revealed .value { font-size: 1.4rem; line-height: 1.2; }
@@ -252,14 +259,19 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 
 /* Modals */
 .modal {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
     place-items: center;
     padding: 1rem;
+    border: 0;
     background: rgba(15, 52, 44, 0.85);
 }
+.modal[open] { display: grid; }
+.modal::backdrop { background: none; }
+.error { font-weight: 700; color: #a3240f; }
+.error:empty { display: none; }
 .modal-content {
     width: 100%;
     max-width: 380px;
@@ -275,7 +287,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 }
 .modal-content :focus-visible { outline-color: var(--felt); }
 .modal-content h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
-.modal-content input { background: var(--ivory-dark); font-size: 1.2rem; }
+.modal-content input { background: var(--ivory-dark); box-shadow: inset 0 0 0 1.5px var(--ink-light); font-size: 1.2rem; }
 .modal-content .btn-primary { background: var(--felt); color: var(--ivory); }
 .modal-content .btn-secondary, .modal-content .btn-danger { background: none; color: var(--ink); font-size: 1rem; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--ink-light); }
 #question-card { font-size: 1.2rem; font-weight: 600; }

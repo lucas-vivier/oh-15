@@ -74,7 +74,6 @@ CONFIG_FILE = Path(__file__).parent / "categories_config.json"
 
 SUPPORTED_LANGUAGES = {"fr", "en"}
 DEFAULT_LANGUAGE = "fr"
-game_language = DEFAULT_LANGUAGE
 PRESENCE_TIMEOUT_SECONDS = 6
 
 # Levels: 1 easy, 2 medium, 3 hard. Each level adds cards to the previous one.
@@ -202,11 +201,6 @@ def normalize_language(language):
     language = language.lower().strip()
     return language if language in SUPPORTED_LANGUAGES else DEFAULT_LANGUAGE
 
-def get_language(game_id=None):
-    if game_id and game_id in games and "language" in games[game_id]:
-        return games[game_id]["language"]
-    return game_language
-
 def get_category_label(category_id, language):
     if category_id in PERIOD_LABELS:
         return PERIOD_LABELS[category_id][language]
@@ -260,6 +254,8 @@ CATEGORIES, CATEGORY_LABELS, CATEGORY_SETS = load_categories_config(COUNTRIES)
 
 games = {}  # Dict of game_id -> game_state
 GAME_LIFETIME_SECONDS = 6 * 3600
+TEAM_TIMEOUT_SECONDS = 60
+MIN_EVENTS_LEFT = 5
 
 def pick_random_category(category_pool=None, exclude=None):
     """Pick a random category from a pool, optionally excluding one."""
@@ -335,22 +331,30 @@ def resolve_category_pool(theme, category_set):
     return CATEGORIES
 
 
-def country_level(country):
-    """Level of a country: how well known it is."""
-    if country["iso2"] in EASY_COUNTRIES:
+def card_level(card):
+    """Level of a card: how well known it is."""
+    if "level" in card:
+        return card["level"]
+    if card["iso2"] in EASY_COUNTRIES:
         return 1
-    return 2 if country["iso2"] in MEDIUM_COUNTRIES else 3
+    return 2 if card["iso2"] in MEDIUM_COUNTRIES else 3
 
 
 def available_cards(game_state):
     """Cards of the theme and level that are not in a player's hand."""
     if game_state["theme"] == "history":
         period = game_state["category"]
-        deck = [e for e in EVENTS if period in ("all_periods", e["period"]) and e["level"] <= game_state["level"]]
+        deck = [e for e in EVENTS if period in ("all_periods", e["period"])]
     else:
-        deck = [c for c in COUNTRIES if country_level(c) <= game_state["level"]]
+        deck = COUNTRIES
     in_hand = {c["name"] for c in game_state["player1_cards"] + game_state["player2_cards"]}
-    return [c for c in deck if c["name"] not in in_hand]
+    left = [c for c in deck if c["name"] not in in_hand]
+    # A single period has few easy events: use harder ones rather than running out
+    for level in range(game_state["level"], 4):
+        cards = [c for c in left if card_level(c) <= level]
+        if len(cards) >= MIN_EVENTS_LEFT:
+            break
+    return cards
 
 
 def card_value(game_state, card):
@@ -381,10 +385,11 @@ def new_game_id():
 
 def new_game(cards_per_player=5, language=None, game_id=None, category_set=None, theme="geo", level=1, client_id=None):
     """Start a new game, or restart game_id while keeping its teams."""
-    global game_language
-
-    if language is not None:
-        game_language = normalize_language(language)
+    if game_id and game_id not in games:
+        return {"error": "No game in progress"}
+    if game_id and games[game_id]["phase"] != "game_over":
+        # The other phone has already restarted the game
+        return get_state(game_id, client_id)
 
     cards_per_player = max(3, min(cards_per_player, 10))
     theme = "history" if theme == "history" else "geo"
@@ -399,7 +404,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         "theme": theme,
         "category": pick_random_category(category_pool),
         "category_pool": category_pool,
-        "category_set": category_set,
+        "category_set": category_set if category_set in CATEGORY_SETS or category_set in PERIOD_LABELS else None,
         "cards_per_player": cards_per_player,
         "level": max(1, min(level, 3)),
         "player1_cards": [],
@@ -417,7 +422,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         "final_player": None,
         "final_card": None,
         "final_answer": None,
-        "language": game_language,
+        "language": normalize_language(language),
         "teams": previous.get("teams") or ({client_id: 1} if client_id else {}),
         "presence": previous.get("presence", {}),
         "last_seen": time.time()
@@ -428,6 +433,19 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
     draw_new_cards(game_id, 2, cards_per_player)
     place_reference_card(game_state)
     return get_state(game_id, client_id)
+
+def join_team(game_state, client_id, now):
+    """Give a phone the free team, or the one of a phone that has been gone for a while."""
+    teams = game_state["teams"]
+    if len(teams) < 2:
+        teams[client_id] = 2
+        return
+    for other, team in teams.items():
+        if now - game_state["presence"].get(other, 0) > TEAM_TIMEOUT_SECONDS:
+            del teams[other]
+            teams[client_id] = team
+            return
+
 
 def get_state(game_id, client_id=None):
     """Get current game state (values are only sent once revealed)."""
@@ -445,8 +463,8 @@ def get_state(game_id, client_id=None):
     presence = game_state["presence"]
     if client_id:
         presence[client_id] = now
-        if client_id not in teams and len(teams) < 2:
-            teams[client_id] = 2
+        if client_id not in teams:
+            join_team(game_state, client_id, now)
     other_present = any(
         cid != client_id and cid in teams and now - ts <= PRESENCE_TIMEOUT_SECONDS
         for cid, ts in presence.items()
@@ -505,17 +523,6 @@ def get_state(game_id, client_id=None):
         "my_team": teams.get(client_id),
         "other_present": other_present
     }
-
-def set_language(game_id, language):
-    """Set current language for the game."""
-    global game_language
-
-    game_language = normalize_language(language)
-    if game_id and game_id in games:
-        game_state = games[game_id]
-        game_state["language"] = game_language
-        return get_state(game_id)
-    return {"language": game_language}
 
 def change_category(game_id):
     """Change to a different category (only during playing phase with just reference card)."""
@@ -820,6 +827,8 @@ def submit_final_answer(game_id, answer):
     if game_state["phase"] != "final_question":
         return {"error": "Not in final question phase"}
 
+    # Drop characters that cannot be sent back to the page
+    answer = answer.encode("utf-8", "ignore").decode()
     game_state["final_answer"] = answer
     card = game_state["final_card"]
 

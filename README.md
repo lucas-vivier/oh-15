@@ -30,7 +30,7 @@ pip install requests
 python generate_countries.py
 ```
 
-This creates `countries.json` with ~195 countries containing name, capital, flag emoji, and the configured categories.
+This creates `countries.json` with about 160 countries (those with complete data) containing name, capital, flag emoji, and the configured categories.
 
 Configure categories in `categories_config.json`.
 
@@ -60,5 +60,5 @@ geobluff/
 ## Data Sources
 
 - Country information: [REST Countries API](https://restcountries.com/)
-- Statistics: World Bank 2023
+- Statistics: World Bank, latest year available for each country
 - Historical events: Wikipedia
