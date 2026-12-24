@@ -8,6 +8,9 @@ Posez une carte au bon endroit : du plus petit au plus grand en géographie, du 
 Vous hésitez ? Bluffez. Les valeurs restent cachées.
 Tant qu'aucune carte n'est posée, 🔄 change la catégorie (géographie).
 
+## Niveaux
+Facile : les cartes les plus connues. Moyen et difficile en ajoutent d'autres.
+
 ## Bluff !
 Vous pensez que l'ordre est faux ? Criez au bluff au lieu de jouer, puis révélez les cartes.
 Ordre faux : l'autre équipe pioche 2 cartes. Ordre juste : c'est vous.
@@ -16,7 +19,7 @@ Toutes les cartes comptent, même les vôtres. Une nouvelle manche commence ensu
 ## Pour gagner
 Quand vous posez votre dernière carte, l'ordre doit être juste et vous devez répondre à une question.
 Géographie : la capitale du pays. L'autre équipe peut accepter une réponse proche.
-Histoire : l'année de l'événement, à 5 ans près.
+Histoire : l'année de l'événement, à 20 ans près en facile, 10 en moyen, 5 en difficile.
 En cas d'erreur, vous piochez 2 cartes.
 
 ## Sources

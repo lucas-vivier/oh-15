@@ -4,6 +4,7 @@
     "name_en": "Fall of the Western Roman Empire",
     "year": 476,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Le dernier empereur d'Occident, Romulus Augustule, est déposé par Odoacre",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Empire_romain_d'Occident"
@@ -13,8 +14,9 @@
     "name_en": "Baptism of Clovis",
     "year": 496,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
-    "description": "Le roi des Francs se convertit au christianisme à Reims",
+    "description": "Le roi des Francs se convertit à Reims (date débattue, entre 496 et 508)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bapt%C3%AAme_de_Clovis"
   },
   {
@@ -22,6 +24,7 @@
     "name_en": "Justinian becomes emperor",
     "year": 527,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Empereur byzantin de 527 à 565",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Justinien_Ier"
@@ -31,6 +34,7 @@
     "name_en": "Hijra",
     "year": 622,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Mahomet et ses compagnons quittent La Mecque pour Médine",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Ann%C3%A9e_de_l'H%C3%A9gire"
@@ -40,6 +44,7 @@
     "name_en": "Death of Muhammad",
     "year": 632,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Le prophète de l'islam meurt à Médine",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Mort_de_Mahomet"
@@ -49,6 +54,7 @@
     "name_en": "Muslim conquest of Spain",
     "year": 711,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Expansion initiale du califat omeyyade sur l'Hispanie, en grande partie de 711 à 726",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Conqu%C3%AAte_musulmane_de_l'Hispanie"
@@ -58,6 +64,7 @@
     "name_en": "Battle of Tours (Poitiers)",
     "year": 732,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Bataille opposant les Francs aux Omeyyades en 732",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_de_Poitiers_(732)"
@@ -67,6 +74,7 @@
     "name_en": "Coronation of Charlemagne",
     "year": 800,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Le roi des Francs est couronné empereur à Rome par le pape Léon III",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Charlemagne"
@@ -76,6 +84,7 @@
     "name_en": "Treaty of Verdun",
     "year": 843,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Traité de 843 divisant l'empire franc entre les petits-fils de Charlemagne",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Verdun"
@@ -85,6 +94,7 @@
     "name_en": "Founding of Kievan Rus'",
     "year": 862,
     "period": "moyen_age",
+    "level": 3,
     "flag": "🏰",
     "description": "Le chef varègue Riourik s'installe à Novgorod, selon la tradition",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Riourik"
@@ -94,6 +104,7 @@
     "name_en": "Founding of Cluny Abbey",
     "year": 910,
     "period": "moyen_age",
+    "level": 3,
     "flag": "🏰",
     "description": "Fondation d'un monastère bénédictin en Bourgogne, au rayonnement européen",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Abbaye_de_Cluny"
@@ -103,6 +114,7 @@
     "name_en": "Hugh Capet becomes king",
     "year": 987,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Roi des Francs de 987 à 996, fondateur de la dynastie capétienne",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Hugues_Capet"
@@ -112,8 +124,9 @@
     "name_en": "Leif Erikson reaches America",
     "year": 1000,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
-    "description": "Des Vikings venus du Groenland débarquent en Amérique du Nord",
+    "description": "Vers l'an 1000, des Vikings venus du Groenland débarquent en Amérique du Nord",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Leif_Erikson"
   },
   {
@@ -121,6 +134,7 @@
     "name_en": "East–West Schism",
     "year": 1054,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Éloignement progressif puis rupture entre les quatre Églises d’Orient et celle d’Occident",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/S%C3%A9paration_des_%C3%89glises_d'Orient_et_d'Occident"
@@ -130,6 +144,7 @@
     "name_en": "Battle of Hastings",
     "year": 1066,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Bataille au cours de la conquête normande de l'Angleterre, 1066",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_d'Hastings"
@@ -139,6 +154,7 @@
     "name_en": "Walk to Canossa",
     "year": 1077,
     "period": "moyen_age",
+    "level": 3,
     "flag": "🏰",
     "description": "L'empereur Henri IV implore le pardon du pape Grégoire VII",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/P%C3%A9nitence_de_Canossa"
@@ -148,6 +164,7 @@
     "name_en": "First Crusade",
     "year": 1096,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Expédition militaire entre 1095 et 1099",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Premi%C3%A8re_croisade"
@@ -157,6 +174,7 @@
     "name_en": "Capture of Jerusalem by the Crusaders",
     "year": 1099,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Les croisés s'emparent de la ville sainte",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Si%C3%A8ge_de_J%C3%A9rusalem_(1099)"
@@ -166,6 +184,7 @@
     "name_en": "Coronation of Henry II of England",
     "year": 1154,
     "period": "moyen_age",
+    "level": 3,
     "flag": "🏰",
     "description": "Roi d'Angleterre de 1154 à 1189",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Henri_II_(roi_d'Angleterre)"
@@ -175,6 +194,7 @@
     "name_en": "Saladin retakes Jerusalem",
     "year": 1187,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Le sultan reprend la ville aux croisés après la bataille de Hattin",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Saladin"
@@ -184,6 +204,7 @@
     "name_en": "Crusaders sack Constantinople",
     "year": 1204,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Épisode de la quatrième croisade",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Si%C3%A8ge_de_Constantinople_(1204)"
@@ -193,6 +214,7 @@
     "name_en": "Magna Carta",
     "year": 1215,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Le roi Jean sans Terre accorde une charte limitant son pouvoir",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Magna_Carta"
@@ -202,6 +224,7 @@
     "name_en": "Battle of Legnica",
     "year": 1241,
     "period": "moyen_age",
+    "level": 3,
     "flag": "🏰",
     "description": "Bataille près de Legnica, Basse-Silésie, entre Turco-Mongols et Polonais, XIIIe siècle",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_de_Legnica_(1241)"
@@ -211,6 +234,7 @@
     "name_en": "Marco Polo sets out",
     "year": 1271,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Le marchand vénitien part pour l'Asie avec son père et son oncle",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Marco_Polo"
@@ -220,6 +244,7 @@
     "name_en": "Fall of Acre",
     "year": 1291,
     "period": "moyen_age",
+    "level": 3,
     "flag": "🏰",
     "description": "Fin de la présence des croisés en Terre sainte",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Si%C3%A8ge_de_Saint-Jean-d'Acre_(1291)"
@@ -229,6 +254,7 @@
     "name_en": "Start of the Hundred Years' War",
     "year": 1337,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Série de conflits opposant la France et l'Angleterre de 1337 à 1453",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Cent_Ans"
@@ -238,6 +264,7 @@
     "name_en": "Black Death reaches Europe",
     "year": 1347,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Pandémie de peste bubonique au XIVe siècle",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Peste_noire"
@@ -247,6 +274,7 @@
     "name_en": "Battle of Agincourt",
     "year": 1415,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Bataille de la guerre de Cent Ans",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_d'Azincourt"
@@ -256,6 +284,7 @@
     "name_en": "Fall of Constantinople",
     "year": 1453,
     "period": "moyen_age",
+    "level": 1,
     "flag": "🏰",
     "description": "Prise de la capitale byzantine par l'Empire ottoman en 1453",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Chute_de_Constantinople"
@@ -265,6 +294,7 @@
     "name_en": "Fall of Granada",
     "year": 1492,
     "period": "moyen_age",
+    "level": 2,
     "flag": "🏰",
     "description": "Épisode de la Reconquista (1492)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Prise_de_Grenade"
@@ -274,8 +304,9 @@
     "name_en": "Invention of the printing press",
     "year": 1450,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
-    "description": "Gutenberg met au point les caractères mobiles en métal à Mayence",
+    "description": "Vers 1450, Gutenberg met au point les caractères mobiles en métal à Mayence",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Johannes_Gutenberg"
   },
   {
@@ -283,6 +314,7 @@
     "name_en": "Voyage of Christopher Columbus",
     "year": 1492,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Parti d'Espagne, le navigateur atteint les Antilles",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Christophe_Colomb"
@@ -292,6 +324,7 @@
     "name_en": "Vasco da Gama reaches India",
     "year": 1498,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Le navigateur portugais ouvre la route maritime des Indes",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Vasco_de_Gama"
@@ -301,6 +334,7 @@
     "name_en": "Leonardo starts the Mona Lisa",
     "year": 1503,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Peinture à l'huile, sur panneau de bois, de Léonard de Vinci, musée du Louvre",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/La_Joconde"
@@ -310,6 +344,7 @@
     "name_en": "Luther's 95 Theses",
     "year": 1517,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Luther critique les indulgences : début de la Réforme protestante",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/95_th%C3%A8ses"
@@ -319,6 +354,7 @@
     "name_en": "Magellan sets sail",
     "year": 1519,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "L'expédition espagnole qui fera le premier tour du monde quitte Séville",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Fernand_de_Magellan"
@@ -328,6 +364,7 @@
     "name_en": "Diet of Worms",
     "year": 1521,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Luther refuse de se rétracter devant Charles Quint",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Di%C3%A8te_de_Worms"
@@ -337,6 +374,7 @@
     "name_en": "German Peasants' War",
     "year": 1524,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Conflit social et religieux en Allemagne au XVIe siècle (1524-1526)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_des_Paysans_allemands"
@@ -346,6 +384,7 @@
     "name_en": "Act of Supremacy",
     "year": 1534,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Loi fondant l'Église anglicane",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Acte_de_supr%C3%A9matie"
@@ -355,6 +394,7 @@
     "name_en": "Founding of the Society of Jesus",
     "year": 1540,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Le pape approuve l'ordre des jésuites, fondé par Ignace de Loyola",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Compagnie_de_J%C3%A9sus"
@@ -364,6 +404,7 @@
     "name_en": "Copernicus publishes De revolutionibus",
     "year": 1543,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Traité de Copernic exposant son système héliocentrique",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Des_r%C3%A9volutions_des_sph%C3%A8res_c%C3%A9lestes"
@@ -373,6 +414,7 @@
     "name_en": "Council of Trent opens",
     "year": 1545,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Concile œcuménique de l'Église catholique tenu à Trente de 1545 à 1563",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Concile_de_Trente"
@@ -382,6 +424,7 @@
     "name_en": "Peace of Augsburg",
     "year": 1555,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Traité de paix permettant de tolérer le protestantisme dans Saint-Empire romain germanique",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Paix_d'Augsbourg"
@@ -391,6 +434,7 @@
     "name_en": "Start of the French Wars of Religion",
     "year": 1562,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Conflits religieux et militaires entre protestants et catholiques en France de 1562 à 1598",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerres_de_Religion_(France)"
@@ -400,6 +444,7 @@
     "name_en": "Battle of Lepanto",
     "year": 1571,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Bataille navale opposant les royaumes chrétiens et les musulmans (1571)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_de_L%C3%A9pante"
@@ -409,6 +454,7 @@
     "name_en": "St Bartholomew's Day massacre",
     "year": 1572,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Massacre de protestants déclenché à Paris, le 24 août 1572",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Massacre_de_la_Saint-Barth%C3%A9lemy"
@@ -418,6 +464,7 @@
     "name_en": "Defeat of the Spanish Armada",
     "year": 1588,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Flotte d'invasion armée espagnole à destination de l'Angleterre en 1588",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Invincible_Armada"
@@ -427,6 +474,7 @@
     "name_en": "Edict of Nantes",
     "year": 1598,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Henri IV accorde des droits aux protestants",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/%C3%89dit_de_Nantes"
@@ -436,6 +484,7 @@
     "name_en": "Execution of Giordano Bruno",
     "year": 1600,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Le philosophe italien est brûlé à Rome pour hérésie",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Giordano_Bruno"
@@ -445,6 +494,7 @@
     "name_en": "Union of the English and Scottish crowns",
     "year": 1603,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Union personnelle des royaumes d'Écosse, d'Angleterre et d'Irlande en 1603",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Union_des_Couronnes"
@@ -454,6 +504,7 @@
     "name_en": "Publication of Don Quixote",
     "year": 1605,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Roman de Miguel de Cervantes",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Don_Quichotte"
@@ -463,6 +514,7 @@
     "name_en": "Founding of Jamestown",
     "year": 1607,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Première colonie anglaise permanente en Amérique du Nord",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Jamestown_(Virginie)"
@@ -472,6 +524,7 @@
     "name_en": "Galileo's astronomical discoveries",
     "year": 1610,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Avec sa lunette, Galilée observe les lunes de Jupiter",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Galil%C3%A9e_(savant)"
@@ -481,6 +534,7 @@
     "name_en": "Start of the Thirty Years' War",
     "year": 1618,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Série de conflits armés qui ont déchiré l’Europe de 1618 à 1648",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Trente_Ans"
@@ -490,6 +544,7 @@
     "name_en": "Arrival of the Mayflower",
     "year": 1620,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Les Pères pèlerins débarquent en Amérique du Nord",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Mayflower"
@@ -499,6 +554,7 @@
     "name_en": "Discovery of blood circulation",
     "year": 1628,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Le médecin anglais William Harvey décrit la circulation du sang",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/William_Harvey"
@@ -508,6 +564,7 @@
     "name_en": "Trial of Galileo",
     "year": 1633,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "L'Inquisition condamne Galilée pour avoir défendu l'héliocentrisme",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Proc%C3%A8s_de_Galil%C3%A9e"
@@ -517,6 +574,7 @@
     "name_en": "Start of the English Civil War",
     "year": 1642,
     "period": "renaissance",
+    "level": 3,
     "flag": "🎨",
     "description": "Révolution dans les îles britanniques (1642-1651)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Premi%C3%A8re_r%C3%A9volution_anglaise"
@@ -526,6 +584,7 @@
     "name_en": "Peace of Westphalia",
     "year": 1648,
     "period": "renaissance",
+    "level": 2,
     "flag": "🎨",
     "description": "Des traités mettent fin à la guerre de Trente Ans",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9s_de_Westphalie"
@@ -535,6 +594,7 @@
     "name_en": "End of the Fronde",
     "year": 1653,
     "period": "renaissance",
+    "level": 1,
     "flag": "🎨",
     "description": "Série de troubles en France durant le XVIIe siècle",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Fronde_(histoire)"
@@ -544,6 +604,7 @@
     "name_en": "Start of the War of the Spanish Succession",
     "year": 1701,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "Guerre européenne de 1701 à 1714",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Succession_d'Espagne"
@@ -553,6 +614,7 @@
     "name_en": "Acts of Union",
     "year": 1707,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "L'Angleterre et l'Écosse forment le royaume de Grande-Bretagne",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Actes_d'Union_(1707)"
@@ -562,6 +624,7 @@
     "name_en": "Treaty of Utrecht",
     "year": 1713,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "Traité de paix conclu en Europe en 1713",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9s_d'Utrecht"
@@ -571,6 +634,7 @@
     "name_en": "Death of Louis XIV",
     "year": 1715,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Mort du roi Louis XIV",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Mort_de_Louis_XIV"
@@ -580,6 +644,7 @@
     "name_en": "Treaty of Nystad",
     "year": 1721,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "Traité de paix en 1721 entre la Russie et la Suède",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Nystad"
@@ -589,6 +654,7 @@
     "name_en": "Start of the War of the Polish Succession",
     "year": 1733,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "Guerre européenne pour le trône de Pologne, de 1733 à 1738",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Succession_de_Pologne_(1733-1738)"
@@ -598,6 +664,7 @@
     "name_en": "Start of the War of the Austrian Succession",
     "year": 1740,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "Conflit militaire entre puissances européennes (1740-1748)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Succession_d'Autriche"
@@ -607,6 +674,7 @@
     "name_en": "Treaty of Aix-la-Chapelle",
     "year": 1748,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "Traité de paix qui met fin à la guerre de succession d'Autriche",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_d'Aix-la-Chapelle_(1748)"
@@ -616,6 +684,7 @@
     "name_en": "First volume of the Encyclopédie",
     "year": 1751,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Début de la grande œuvre des Lumières dirigée par Diderot et d'Alembert",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Encyclop%C3%A9die_ou_Dictionnaire_raisonn%C3%A9_des_sciences%2C_des_arts_et_des_m%C3%A9tiers"
@@ -625,6 +694,7 @@
     "name_en": "Start of the Seven Years' War",
     "year": 1756,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Conflit armé s'étant déroulé en Europe, en Amérique et en Inde entre 1756 et 1763",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Sept_Ans"
@@ -634,6 +704,7 @@
     "name_en": "Publication of The Social Contract",
     "year": 1762,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Œuvre de Jean-Jacques Rousseau, 1762",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Du_contrat_social"
@@ -643,6 +714,7 @@
     "name_en": "Treaty of Paris (Seven Years' War)",
     "year": 1763,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "Traité de 1763 mettant fin à la guerre de Sept Ans",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Paris_(1763)"
@@ -652,6 +724,7 @@
     "name_en": "Watt's steam engine patent",
     "year": 1769,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "James Watt améliore la machine à vapeur avec un condenseur séparé",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/James_Watt"
@@ -661,6 +734,7 @@
     "name_en": "Boston Massacre",
     "year": 1770,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "Fusillade d'indépendantistes américains par des forces britanniques faisant 5 à 7 morts, en 1770",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Massacre_de_Boston"
@@ -670,6 +744,7 @@
     "name_en": "Boston Tea Party",
     "year": 1773,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Révolte politique en 1773 à Boston contre le Parlement britannique",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Boston_Tea_Party"
@@ -679,6 +754,7 @@
     "name_en": "First Continental Congress",
     "year": 1774,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "Les colonies américaines s'unissent face au Parlement britannique",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Premier_Congr%C3%A8s_continental"
@@ -688,6 +764,7 @@
     "name_en": "US Declaration of Independence",
     "year": 1776,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Treize colonies se séparent de la Grande-Bretagne",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/D%C3%A9claration_d'ind%C3%A9pendance_des_%C3%89tats-Unis"
@@ -697,6 +774,7 @@
     "name_en": "Franco-American alliance",
     "year": 1778,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "La France de Louis XVI s'allie aux insurgés américains",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Alliance_franco-am%C3%A9ricaine"
@@ -706,6 +784,7 @@
     "name_en": "Victory at Yorktown",
     "year": 1781,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Bataille opposant en 1781 les insurgés américains et leurs alliés français aux Britanniques",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_de_Yorktown"
@@ -715,6 +794,7 @@
     "name_en": "Treaty of Paris (US independence)",
     "year": 1783,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "La Grande-Bretagne reconnaît l'indépendance des États-Unis",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Paris_(1783)"
@@ -724,6 +804,7 @@
     "name_en": "US Constitution",
     "year": 1787,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Loi fondamentale des États-Unis adoptée en 1787",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Constitution_des_%C3%89tats-Unis"
@@ -733,6 +814,7 @@
     "name_en": "Storming of the Bastille",
     "year": 1789,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Les Parisiens s'emparent de la forteresse royale",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Prise_de_la_Bastille"
@@ -742,6 +824,7 @@
     "name_en": "First French constitution",
     "year": 1791,
     "period": "xviiie",
+    "level": 2,
     "flag": "⚓",
     "description": "La France devient une monarchie constitutionnelle",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Constitution_fran%C3%A7aise_de_1791"
@@ -751,6 +834,7 @@
     "name_en": "Proclamation of the French Republic",
     "year": 1792,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "La Convention abolit la royauté",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Premi%C3%A8re_R%C3%A9publique_(France)"
@@ -760,6 +844,7 @@
     "name_en": "Execution of Louis XVI",
     "year": 1793,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Mise à mort du roi de France par les révolutionnaires",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Ex%C3%A9cution_de_Louis_XVI"
@@ -769,6 +854,7 @@
     "name_en": "Fall of Robespierre",
     "year": 1794,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Robespierre est arrêté puis guillotiné : fin de la Terreur",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Chute_de_Robespierre"
@@ -778,6 +864,7 @@
     "name_en": "Start of the French Directory",
     "year": 1795,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Régime politique français en place durant la Première République de 1795 à 1799",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Directoire"
@@ -787,6 +874,7 @@
     "name_en": "Bonaparte's Italian campaign",
     "year": 1796,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Expédition militaire entre 1796 et 1797 menée par Napoléon Bonaparte",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Campagne_d'Italie_(1796-1797)"
@@ -796,6 +884,7 @@
     "name_en": "Treaty of Campo Formio",
     "year": 1797,
     "period": "xviiie",
+    "level": 3,
     "flag": "⚓",
     "description": "Traité de 1797 entre la Première République Française et l'Autriche des Habsbourg",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Campo-Formio"
@@ -805,6 +894,7 @@
     "name_en": "Coup of 18 Brumaire",
     "year": 1799,
     "period": "xviiie",
+    "level": 1,
     "flag": "⚓",
     "description": "Bonaparte prend le pouvoir : fin du Directoire",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Coup_d'%C3%89tat_du_18_Brumaire"
@@ -814,6 +904,7 @@
     "name_en": "Coronation of Napoleon",
     "year": 1804,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Napoléon est couronné empereur à Notre-Dame de Paris",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Sacre_de_Napol%C3%A9on_Ier"
@@ -823,6 +914,7 @@
     "name_en": "Treaties of Tilsit",
     "year": 1807,
     "period": "xixe",
+    "level": 3,
     "flag": "🏭",
     "description": "Traités entre le Premier Empire français, l'Empire russe et le royaume de Prusse",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9s_de_Tilsit"
@@ -832,6 +924,7 @@
     "name_en": "Napoleon invades Russia",
     "year": 1812,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Expédition militaire française menée par Napoléon Ier en 1812",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Campagne_de_Russie"
@@ -841,6 +934,7 @@
     "name_en": "Battle of Waterloo",
     "year": 1815,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Bataille de la guerre de la Septième Coalition",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Bataille_de_Waterloo"
@@ -850,6 +944,7 @@
     "name_en": "Congress of Vienna",
     "year": 1815,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Les vainqueurs de Napoléon redessinent l'Europe",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Congr%C3%A8s_de_Vienne"
@@ -859,6 +954,7 @@
     "name_en": "Start of the Greek War of Independence",
     "year": 1821,
     "period": "xixe",
+    "level": 3,
     "flag": "🏭",
     "description": "Révolution en Grèce, de 1821 à 1829",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_d'ind%C3%A9pendance_grecque"
@@ -868,6 +964,7 @@
     "name_en": "First public steam railway",
     "year": 1825,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "La ligne Stockton-Darlington ouvre en Angleterre",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Stockton_and_Darlington_Railway"
@@ -877,6 +974,7 @@
     "name_en": "July Revolution in France",
     "year": 1830,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Révolution française de juillet 1830",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trois_Glorieuses"
@@ -886,6 +984,7 @@
     "name_en": "Discovery of electromagnetic induction",
     "year": 1831,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Faraday produit du courant électrique avec un aimant",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Michael_Faraday"
@@ -895,6 +994,7 @@
     "name_en": "Victoria becomes queen",
     "year": 1837,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Reine du Royaume-Uni entre 1837 et 1901",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Victoria_(reine)"
@@ -904,6 +1004,7 @@
     "name_en": "Springtime of the Peoples",
     "year": 1848,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Série de révolutions en Europe en 1848",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Printemps_des_peuples"
@@ -913,6 +1014,7 @@
     "name_en": "Great Exhibition in London",
     "year": 1851,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Première exposition universelle, qui fut organisée à Londres (Angleterre)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Exposition_universelle_de_1851"
@@ -922,6 +1024,7 @@
     "name_en": "Start of the Crimean War",
     "year": 1853,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "La Russie affronte les Ottomans, bientôt soutenus par la France et le Royaume-Uni",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_Crim%C3%A9e"
@@ -931,6 +1034,7 @@
     "name_en": "Publication of On the Origin of Species",
     "year": 1859,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Ouvrage de Charles Darwin publié en 1859",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/L'Origine_des_esp%C3%A8ces"
@@ -940,6 +1044,7 @@
     "name_en": "Start of the American Civil War",
     "year": 1861,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Les États du Sud font sécession et affrontent l'Union",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_S%C3%A9cession"
@@ -949,6 +1054,7 @@
     "name_en": "Emancipation Proclamation",
     "year": 1863,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Lincoln proclame libres les esclaves des États confédérés",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Proclamation_d'%C3%A9mancipation"
@@ -958,6 +1064,7 @@
     "name_en": "End of the American Civil War",
     "year": 1865,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Les armées du Sud capitulent, l'Union l'emporte",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_de_S%C3%A9cession"
@@ -967,6 +1074,7 @@
     "name_en": "Canadian Confederation",
     "year": 1867,
     "period": "xixe",
+    "level": 3,
     "flag": "🏭",
     "description": "Processus ayant amené à la formation du Dominion du Canada",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Conf%C3%A9d%C3%A9ration_canadienne"
@@ -976,6 +1084,7 @@
     "name_en": "Start of the Franco-Prussian War",
     "year": 1870,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "La France de Napoléon III déclare la guerre à la Prusse",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_franco-allemande_de_1870"
@@ -985,6 +1094,7 @@
     "name_en": "Proclamation of the German Empire",
     "year": 1871,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Guillaume Ier est proclamé empereur dans la galerie des Glaces, à Versailles",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_franco-allemande_de_1870"
@@ -994,6 +1104,7 @@
     "name_en": "Invention of the telephone",
     "year": 1876,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Alexander Graham Bell dépose son brevet",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Invention_du_t%C3%A9l%C3%A9phone"
@@ -1003,6 +1114,7 @@
     "name_en": "Edison's light bulb",
     "year": 1879,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Edison met au point une lampe à filament durable",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Lampe_%C3%A0_incandescence"
@@ -1012,6 +1124,7 @@
     "name_en": "Berlin Conference",
     "year": 1884,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Sommet à l'origine du partage de l'Afrique colonisée (1884-1885)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Conf%C3%A9rence_de_Berlin"
@@ -1021,6 +1134,7 @@
     "name_en": "First rabies vaccine",
     "year": 1885,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Louis Pasteur vaccine le jeune Joseph Meister",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Vaccin_antirabique"
@@ -1030,6 +1144,7 @@
     "name_en": "Statue of Liberty inaugurated",
     "year": 1886,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Le monument offert par la France est inauguré à New York",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Statue_de_la_Libert%C3%A9"
@@ -1039,6 +1154,7 @@
     "name_en": "Eiffel Tower inaugurated",
     "year": 1889,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Tour de fer puddlé de 330 mètres à Paris, France",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Tour_Eiffel"
@@ -1048,6 +1164,7 @@
     "name_en": "Start of the Dreyfus affair",
     "year": 1894,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Le capitaine Dreyfus est condamné à tort pour trahison",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Affaire_Dreyfus"
@@ -1057,6 +1174,7 @@
     "name_en": "First modern Olympic Games",
     "year": 1896,
     "period": "xixe",
+    "level": 1,
     "flag": "🏭",
     "description": "Jeux de la Ire olympiade, à Athènes, Grèce",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Jeux_olympiques_de_1896"
@@ -1066,6 +1184,7 @@
     "name_en": "Spanish–American War",
     "year": 1898,
     "period": "xixe",
+    "level": 2,
     "flag": "🏭",
     "description": "Guerre entre l'Espagne et les États-Unis en 1898",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_hispano-am%C3%A9ricaine"
@@ -1075,6 +1194,7 @@
     "name_en": "Start of the Second Boer War",
     "year": 1899,
     "period": "xixe",
+    "level": 3,
     "flag": "🏭",
     "description": "Conflit militaire en Afrique du Sud (1899-1902)",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Seconde_guerre_des_Boers"
@@ -1084,6 +1204,7 @@
     "name_en": "Wright brothers' first powered flight",
     "year": 1903,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Les frères Wright font voler un avion à moteur à Kitty Hawk",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Orville_et_Wilbur_Wright"
@@ -1093,6 +1214,7 @@
     "name_en": "First Russian Revolution",
     "year": 1905,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Grèves et mutineries secouent la Russie de Nicolas II",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/R%C3%A9volution_russe_de_1905"
@@ -1102,6 +1224,7 @@
     "name_en": "Sinking of the Titanic",
     "year": 1912,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Le paquebot coule après avoir heurté un iceberg",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Naufrage_du_Titanic"
@@ -1111,6 +1234,7 @@
     "name_en": "Start of the First World War",
     "year": 1914,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Conflit armé à l'échelle planétaire, de juillet 1914 à novembre 1918",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Premi%C3%A8re_Guerre_mondiale"
@@ -1120,6 +1244,7 @@
     "name_en": "October Revolution",
     "year": 1917,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Événement historique russe fin 1917 aboutissant à la prise de pouvoir de militants communistes",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/R%C3%A9volution_d'Octobre"
@@ -1129,6 +1254,7 @@
     "name_en": "Armistice of 11 November",
     "year": 1918,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Armistice signé en 1918 pour mettre fin aux hostilités en Europe",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Armistice_du_11_novembre_1918"
@@ -1138,6 +1264,7 @@
     "name_en": "Treaty of Versailles",
     "year": 1919,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Traité de paix entre l'Allemagne et les Alliés, signé en 1919",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Trait%C3%A9_de_Versailles"
@@ -1147,6 +1274,7 @@
     "name_en": "Creation of the League of Nations",
     "year": 1920,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Organisation intergouvernementale, prédécesseur des Nations Unies",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Soci%C3%A9t%C3%A9_des_Nations"
@@ -1156,6 +1284,7 @@
     "name_en": "Creation of the USSR",
     "year": 1922,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "La Russie soviétique et ses voisines forment une union",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Union_des_r%C3%A9publiques_socialistes_sovi%C3%A9tiques"
@@ -1165,6 +1294,7 @@
     "name_en": "First talking film",
     "year": 1927,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Sortie du « Chanteur de jazz » aux États-Unis",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Le_Chanteur_de_jazz_(film,_1927)"
@@ -1174,6 +1304,7 @@
     "name_en": "Wall Street Crash",
     "year": 1929,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "L'effondrement de la Bourse de New York ouvre la Grande Dépression",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Krach_de_1929"
@@ -1183,6 +1314,7 @@
     "name_en": "Hitler becomes chancellor",
     "year": 1933,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Le chef du parti nazi est nommé à la tête du gouvernement allemand",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Adolf_Hitler"
@@ -1192,6 +1324,7 @@
     "name_en": "Start of the Spanish Civil War",
     "year": 1936,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Guerre civile en Espagne entre 1936 et 1939",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Guerre_d'Espagne"
@@ -1201,6 +1334,7 @@
     "name_en": "Start of the Second World War",
     "year": 1939,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Conflit armé à l'échelle planétaire, de septembre 1939 à septembre 1945",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Seconde_Guerre_mondiale"
@@ -1210,6 +1344,7 @@
     "name_en": "Attack on Pearl Harbor",
     "year": 1941,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "L'attaque japonaise fait entrer les États-Unis dans la guerre",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Attaque_de_Pearl_Harbor"
@@ -1219,6 +1354,7 @@
     "name_en": "Normandy landings",
     "year": 1944,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Opération militaire alliée pendant la Seconde Guerre mondiale le 6 juin 1944",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/D%C3%A9barquement_de_Normandie"
@@ -1228,6 +1364,7 @@
     "name_en": "End of the Second World War",
     "year": 1945,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Capitulation de l'Allemagne en mai, puis du Japon en septembre",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Seconde_Guerre_mondiale"
@@ -1237,8 +1374,9 @@
     "name_en": "Marshall Plan",
     "year": 1947,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
-    "description": "Plan américain pour aider la reconstruction de l'Europe après la Seconde Guerre mondiale",
+    "description": "Annoncé en 1947 et appliqué à partir de 1948, il aide l'Europe à se reconstruire",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Plan_Marshall"
   },
   {
@@ -1246,6 +1384,7 @@
     "name_en": "Creation of NATO",
     "year": 1949,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Une alliance militaire occidentale naît à Washington",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Organisation_du_trait%C3%A9_de_l'Atlantique_nord"
@@ -1255,6 +1394,7 @@
     "name_en": "Launch of Sputnik",
     "year": 1957,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Premier satellite artificiel créé par l'Homme",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Spoutnik_1"
@@ -1264,6 +1404,7 @@
     "name_en": "First man in space",
     "year": 1961,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Le Soviétique Youri Gagarine fait le tour de la Terre",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Youri_Gagarine"
@@ -1273,6 +1414,7 @@
     "name_en": "\"I Have a Dream\" speech",
     "year": 1963,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Martin Luther King parle à Washington pour les droits civiques",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/I_have_a_dream"
@@ -1282,6 +1424,7 @@
     "name_en": "First steps on the Moon",
     "year": 1969,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Neil Armstrong marche sur la Lune lors de la mission Apollo 11",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Apollo_11"
@@ -1291,6 +1434,7 @@
     "name_en": "First microprocessor",
     "year": 1971,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "Intel commercialise le 4004",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Intel_4004"
@@ -1300,6 +1444,7 @@
     "name_en": "First oil shock",
     "year": 1973,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Des pays arabes réduisent leur production, les prix du pétrole s'envolent",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Premier_choc_p%C3%A9trolier"
@@ -1309,6 +1454,7 @@
     "name_en": "First Space Shuttle flight",
     "year": 1981,
     "period": "xxe",
+    "level": 2,
     "flag": "📡",
     "description": "La navette Columbia décolle pour la première fois",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/STS-1"
@@ -1318,6 +1464,7 @@
     "name_en": "Fall of the Berlin Wall",
     "year": 1989,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Événement historique en novembre 1989 où le mur de Berlin a été démoli",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Chute_du_mur_de_Berlin"
@@ -1327,6 +1474,7 @@
     "name_en": "Dissolution of the USSR",
     "year": 1991,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Gorbatchev démissionne, l'Union soviétique disparaît",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Dislocation_de_l'URSS"
@@ -1336,6 +1484,7 @@
     "name_en": "Election of Nelson Mandela",
     "year": 1994,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "Premier président noir d'Afrique du Sud, élu au suffrage universel",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Nelson_Mandela"
@@ -1345,6 +1494,7 @@
     "name_en": "Launch of the euro",
     "year": 1999,
     "period": "xxe",
+    "level": 1,
     "flag": "📡",
     "description": "L'euro devient la monnaie de onze pays, d'abord sans pièces ni billets",
     "wikipedia_url": "https://fr.wikipedia.org/wiki/Euro"

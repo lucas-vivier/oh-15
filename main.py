@@ -59,6 +59,7 @@ class RevealCardRequest(BaseModel):
 class NewGameRequest(BaseModel):
     cards_per_player: int = 5
     theme: str = "geo"
+    level: int = 1
     client_id: Optional[str] = None
     language: Optional[str] = None
     game_id: Optional[str] = None

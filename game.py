@@ -78,7 +78,18 @@ SUPPORTED_LANGUAGES = {"fr", "en"}
 DEFAULT_LANGUAGE = "fr"
 game_language = DEFAULT_LANGUAGE
 PRESENCE_TIMEOUT_SECONDS = 6
-YEAR_TOLERANCE = 5
+
+# Levels: 1 easy, 2 medium, 3 hard. Each level adds cards to the previous one.
+YEAR_TOLERANCE = {1: 20, 2: 10, 3: 5}
+EASY_COUNTRIES = set(
+    "FR DE IT ES PT GB IE BE NL CH AT PL GR SE NO DK FI IS RU UA TR RO HU CZ US CA MX BR AR CL PE CO "
+    "CN JP KR IN ID TH VN PK AU NZ EG MA DZ TN SN NG KE ZA MG CD ET CM CI SA IR IQ IL".split()
+)
+MEDIUM_COUNTRIES = set(
+    "BG HR RS SK SI LT LV EE BY LU AL BA MK ME MD CY MT VE EC BO PY UY PA CR GT HN NI SV DO HT JM "
+    "PH MY SG MM KH LA BD LK NP MN KZ UZ SY LB JO AE QA KW OM YE LY SD NE BF GH TG BJ "
+    "GA CG AO MZ ZW ZM TZ UG RW NA BW TD".split()
+)
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 # History periods: "all_periods" mixes every event
@@ -314,10 +325,10 @@ def check_capital(answer, card):
         return False
     return any(levenshtein_distance(answer, name) <= (1 if len(name) <= 5 else 2) for name in correct)
 
-def check_year(answer, year):
+def check_year(answer, year, tolerance):
     """Check if the year is within the tolerance."""
     try:
-        return abs(int(answer.strip()) - year) <= YEAR_TOLERANCE
+        return abs(int(answer.strip()) - year) <= tolerance
     except ValueError:
         return False
 
@@ -335,13 +346,20 @@ def resolve_category_pool(theme, category_set):
     return CATEGORIES
 
 
+def country_level(country):
+    """Level of a country: how well known it is."""
+    if country["iso2"] in EASY_COUNTRIES:
+        return 1
+    return 2 if country["iso2"] in MEDIUM_COUNTRIES else 3
+
+
 def available_cards(game_state):
-    """Cards of the theme that are not in a player's hand."""
+    """Cards of the theme and level that are not in a player's hand."""
     if game_state["theme"] == "history":
         period = game_state["category"]
-        deck = [e for e in EVENTS if period in ("all_periods", e["period"])]
+        deck = [e for e in EVENTS if period in ("all_periods", e["period"]) and e["level"] <= game_state["level"]]
     else:
-        deck = COUNTRIES
+        deck = [c for c in COUNTRIES if country_level(c) <= game_state["level"]]
     in_hand = {c["name"] for c in game_state["player1_cards"] + game_state["player2_cards"]}
     return [c for c in deck if c["name"] not in in_hand]
 
@@ -365,7 +383,7 @@ def new_game_id():
             return code
 
 
-def new_game(cards_per_player=5, language=None, game_id=None, category_set=None, theme="geo", client_id=None):
+def new_game(cards_per_player=5, language=None, game_id=None, category_set=None, theme="geo", level=1, client_id=None):
     """Start a new game, or restart game_id while keeping its teams."""
     global game_language
 
@@ -386,6 +404,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         "category_pool": category_pool,
         "category_set": category_set,
         "cards_per_player": cards_per_player,
+        "level": max(1, min(level, 3)),
         "player1_cards": [],
         "player2_cards": [],
         "board": [],
@@ -470,6 +489,8 @@ def get_state(game_id, client_id=None):
         "can_change_category": phase == "playing" and len(game_state["board"]) == 1
             and len(game_state["category_pool"]) > 1,
         "cards_per_player": game_state["cards_per_player"],
+        "level": game_state["level"],
+        "year_tolerance": YEAR_TOLERANCE[game_state["level"]],
         "player1_cards": [hand_card(c) for c in game_state["player1_cards"]],
         "player2_cards": [hand_card(c) for c in game_state["player2_cards"]],
         "board": [board_card(c) for c in game_state["board"]],
@@ -716,7 +737,7 @@ def check_final_validation_result(game_id):
         clear_message(game_state)
     else:
         answer = game_state["final_answer"]
-        if check_year(answer, card["year"]):
+        if check_year(answer, card["year"], YEAR_TOLERANCE[game_state["level"]]):
             game_state["phase"] = "game_over"
             game_state["winner"] = player
             set_message(game_state, "year_correct", event_card=card["name"], year=card["year"], answer=answer)

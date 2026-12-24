@@ -38,13 +38,22 @@ const translations = {
         set_fun: 'Avancé',
         set_fun_desc: 'Basique + tourisme, forêts, pollution, alcool, fertilité',
         set_all_periods: 'Toutes les époques',
-        set_all_periods_desc: '150 événements, de 476 à 1999',
+        set_all_periods_desc: 'De 476 à 1999',
         set_moyen_age: 'Moyen Âge',
         set_renaissance: 'Renaissance',
         set_xviiie: 'XVIIIe siècle',
         set_xixe: 'XIXe siècle',
         set_xxe: 'XXe siècle',
-        set_period_desc: '30 événements',
+        level_label: 'Niveau',
+        level_1: 'Facile',
+        level_2: 'Moyen',
+        level_3: 'Difficile',
+        level_geo_1: 'Les pays les plus connus',
+        level_geo_2: 'Des pays un peu moins connus en plus',
+        level_geo_3: 'Tous les pays',
+        level_history_1: 'Grandes dates, année à 20 ans près',
+        level_history_2: 'Plus d\'événements, année à 10 ans près',
+        level_history_3: 'Tous les événements, année à 5 ans près',
         cards_label: 'Cartes par équipe',
         start_button: 'Jouer sur ce téléphone',
         start_online_button: 'Jouer à deux téléphones',
@@ -71,7 +80,7 @@ const translations = {
         validate_button: 'Valider',
         continue_button: 'Continuer',
         question_geo: 'Équipe {team} : quelle est la capitale ?',
-        question_history: 'Équipe {team} : en quelle année ? (± 5 ans)',
+        question_history: 'Équipe {team} : en quelle année ? (à {tolerance} ans près)',
         dont_know_button: 'Je ne sais pas',
         decision_title: 'Équipe {team} : acceptez-vous ?',
         accept_button: 'Accepter',
@@ -106,13 +115,22 @@ const translations = {
         set_fun: 'Advanced',
         set_fun_desc: 'Basic + tourism, forests, pollution, alcohol, fertility',
         set_all_periods: 'All periods',
-        set_all_periods_desc: '150 events, from 476 to 1999',
+        set_all_periods_desc: 'From 476 to 1999',
         set_moyen_age: 'Middle Ages',
         set_renaissance: 'Renaissance',
         set_xviiie: '18th century',
         set_xixe: '19th century',
         set_xxe: '20th century',
-        set_period_desc: '30 events',
+        level_label: 'Level',
+        level_1: 'Easy',
+        level_2: 'Medium',
+        level_3: 'Hard',
+        level_geo_1: 'The best-known countries',
+        level_geo_2: 'Adds some lesser-known countries',
+        level_geo_3: 'Every country',
+        level_history_1: 'Major dates, year within 20 years',
+        level_history_2: 'More events, year within 10 years',
+        level_history_3: 'Every event, year within 5 years',
         cards_label: 'Cards per team',
         start_button: 'Play on this phone',
         start_online_button: 'Play on two phones',
@@ -139,7 +157,7 @@ const translations = {
         validate_button: 'Confirm',
         continue_button: 'Continue',
         question_geo: 'Team {team}: what is the capital?',
-        question_history: 'Team {team}: what year? (± 5 years)',
+        question_history: 'Team {team}: what year? (within {tolerance} years)',
         dont_know_button: 'I don\'t know',
         decision_title: 'Team {team}: do you accept?',
         accept_button: 'Accept',
@@ -199,12 +217,16 @@ function renderThemeOptions() {
     select.replaceChildren(...CATEGORY_SETS[theme].map((id) => new Option(t(`set_${id}`), id)));
     const stored = localStorage.getItem(`categorySet_${theme}`);
     if (CATEGORY_SETS[theme].includes(stored)) select.value = stored;
-    renderSetDescription();
+    const level = localStorage.getItem('level') || '1';
+    $('level-select').replaceChildren(...['1', '2', '3'].map((id) => new Option(t(`level_${id}`), id)));
+    $('level-select').value = level;
+    renderDescriptions();
 }
 
-function renderSetDescription() {
+function renderDescriptions() {
+    $('level-desc').textContent = t(`level_${theme}_${$('level-select').value}`);
     const key = `set_${$('category-set-select').value}_desc`;
-    $('category-set-desc').textContent = translations[currentLanguage][key] || t('set_period_desc');
+    $('category-set-desc').textContent = translations[currentLanguage][key] || '';
 }
 
 function chooseTheme(newTheme) {
@@ -286,6 +308,7 @@ async function startGame(online) {
         theme,
         category_set: $('category-set-select').value,
         cards_per_player: Number($('cards-count').value),
+        level: Number($('level-select').value),
         language: currentLanguage,
         client_id: online ? clientId : null
     });
@@ -300,6 +323,7 @@ async function restartGame() {
         theme: gameState.theme,
         category_set: gameState.category_set,
         cards_per_player: gameState.cards_per_player,
+        level: gameState.level,
         language: gameState.language
     });
 }
@@ -610,7 +634,9 @@ function renderModals() {
     }
     questionModal.classList.toggle('hidden', !asking);
     if (asking) {
-        $('question-title').textContent = t(`question_${gameTheme}`, { team: finalPlayer });
+        $('question-title').textContent = t(`question_${gameTheme}`, {
+            team: finalPlayer, tolerance: gameState.year_tolerance
+        });
         $('question-card').textContent = gameTheme === 'geo' ? `${card.flag} ${card.name}` : card.name;
         $('question-input').focus();
     }
@@ -685,7 +711,11 @@ document.querySelectorAll('.theme-btn').forEach((btn) => {
 });
 $('category-set-select').addEventListener('change', (e) => {
     localStorage.setItem(`categorySet_${theme}`, e.target.value);
-    renderSetDescription();
+    renderDescriptions();
+});
+$('level-select').addEventListener('change', (e) => {
+    localStorage.setItem('level', e.target.value);
+    renderDescriptions();
 });
 $('language-btn').addEventListener('click', () => {
     currentLanguage = currentLanguage === 'fr' ? 'en' : 'fr';

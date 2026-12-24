@@ -87,10 +87,10 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 #start-screen .subtitle { color: var(--felt-text); font-size: 1.1rem; max-width: 20em; }
 #language-btn { position: absolute; top: 0.75rem; right: 1rem; font-size: 0.95rem; }
 
-.theme-chooser { display: flex; justify-content: center; margin: 1.5rem 0 1rem; }
+.theme-chooser { display: flex; justify-content: center; margin: 1.4rem 0 0.6rem; }
 .theme-btn {
     width: 150px;
-    height: 200px;
+    height: 160px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -105,13 +105,14 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
     transition: transform 0.2s;
 }
 .theme-btn + .theme-btn { transform: rotate(5deg); margin-left: 8px; }
-.theme-btn svg { width: 84px; stroke-width: 1.1; }
+.theme-btn svg { width: 70px; stroke-width: 1.1; }
 .theme-btn[aria-pressed="true"] { background: var(--ivory); color: var(--ink); transform: translateY(-14px) rotate(-2deg); z-index: 1; }
 .theme-btn + .theme-btn[aria-pressed="true"] { transform: translateY(-14px) rotate(2deg); }
 
 .field { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .field select { width: 58%; }
-#category-set-desc { margin: -0.4rem 0 0 42%; padding-left: 0.75rem; }
+#category-set-desc, #level-desc { margin: -0.4rem 0 0 42%; padding-left: 0.75rem; }
+#category-set-desc:empty { display: none; }
 #start-btn { margin-top: 0.5rem; }
 #join-form { display: flex; gap: 0.5rem; }
 #join-input { flex: 1; width: 0; text-transform: uppercase; }
