@@ -1,6 +1,6 @@
 # Oh 15% !
 
-A bluffing card game for two or three teams. Sort countries by population, area, latitude... or historical events by date, and call the bluff when the others get it wrong. In French and English.
+A bluffing card game for two or three teams. Sort countries by population, area, latitude... historical events by date, or surprising percentages from every field, and call the bluff when the others get it wrong. In French and English.
 
 The full rules are in [rules_en.md](rules_en.md).
 
@@ -42,6 +42,7 @@ oh-15/
 ├── game.py              # Game logic
 ├── countries.json       # Country data
 ├── events.json          # Historical events
+├── percentages.json     # Percentages, each with its source
 ├── generate_countries.py # Script to generate country data
 ├── static/
 │   ├── style.css
@@ -62,3 +63,4 @@ oh-15/
 - Country information: [REST Countries API](https://restcountries.com/)
 - Statistics: World Bank, latest year available for each country
 - Historical events: Wikipedia
+- Percentages: the source and its link are stored with each card in `percentages.json`. Shares change over time: each card shows its year

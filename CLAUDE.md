@@ -29,7 +29,7 @@ Ce projet doit rester SIMPLE. Privilégier toujours la solution la plus directe.
 - Tout le CSS dans un seul fichier style.css
 
 ### Données
-- Géographie : countries.json, histoire : events.json
+- Géographie : countries.json, histoire : events.json, pourcentages : percentages.json (source et année obligatoires)
 - Utiliser les emoji drapeaux (ex: 🇫🇷) plutôt que des images
 
 ### UX
@@ -64,6 +64,7 @@ oh-15/
 ├── game.py           # Logique du jeu
 ├── countries.json    # Données pays
 ├── events.json       # Événements historiques
+├── percentages.json  # Pourcentages sourcés
 ├── static/
 │   ├── style.css
 │   └── app.js

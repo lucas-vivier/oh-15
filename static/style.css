@@ -86,7 +86,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 
 .hint { color: var(--felt-text); font-size: 0.9rem; }
 
-/* Start screen: the two themes are two cards to pick from */
+/* Start screen: the themes are cards to pick from */
 #start-screen { justify-content: center; max-width: 420px; position: relative; }
 #start-screen h1 { font-size: 3.6rem; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; }
 #start-screen .subtitle { color: var(--felt-text); font-size: 1.1rem; max-width: 20em; }
@@ -94,30 +94,41 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 
 .theme-chooser { display: flex; flex-wrap: wrap; justify-content: center; margin: 1.4rem 0 0.6rem; }
 .theme-btn {
-    flex: 1 1 8rem;
+    flex: 1 1 6.4rem;
     max-width: 9.375rem;
-    min-height: 10rem;
+    min-height: 9rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 0.9rem;
+    padding: 0.7rem 0.5rem;
     border-radius: 10px;
     background: var(--ivory-dark);
     color: var(--ink-light);
     text-align: left;
-    font-size: 1.15rem;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
     box-shadow: 0 0 0 1px var(--felt-dark);
-    transform: rotate(-5deg);
+    transform: rotate(-4deg);
     transition: transform 0.2s;
 }
-.theme-btn + .theme-btn { transform: rotate(5deg); margin-left: 8px; }
-.theme-btn svg { width: 70px; stroke-width: 1.1; }
-.theme-btn[aria-pressed="true"] { background: var(--ivory); color: var(--ink); transform: translateY(-14px) rotate(-2deg); z-index: 1; }
-.theme-btn + .theme-btn[aria-pressed="true"] { transform: translateY(-14px) rotate(2deg); }
+.theme-chooser { gap: 6px; }
+.theme-btn:nth-child(2) { transform: rotate(1deg); }
+.theme-btn:nth-child(3) { transform: rotate(5deg); }
+.theme-btn svg { width: 62px; stroke-width: 1.1; }
+.theme-btn[aria-pressed="true"] { background: var(--ivory); color: var(--ink); transform: translateY(-14px) rotate(0); z-index: 1; }
+/* Small phones: keep the three cards on one row */
+@media (max-width: 359px) {
+    .theme-btn { flex-basis: 5.4rem; min-height: 7rem; padding: 0.6rem 0.35rem; font-size: 0.82rem; }
+    .theme-btn svg { width: 46px; }
+}
 
 .field { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; }
 .field span { flex: 1 1 6rem; }
 .field select { width: 58%; min-width: 9rem; }
+.field-pair { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.field-pair .field { flex: 1 1 8rem; flex-direction: column; align-items: stretch; gap: 0.25rem; }
+.field-pair .field span { flex: none; }
+.field-pair .field select { width: 100%; min-width: 0; }
 #category-set-desc, #level-desc { margin: -0.4rem 0 0 42%; padding-left: 0.75rem; }
 #category-set-desc:empty { display: none; }
 #start-btn { margin-top: 0.5rem; }
@@ -234,6 +245,7 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
     font-weight: 700;
 }
 .card.revealed .value { background: var(--ink); color: var(--ivory); }
+.card .scope { font-size: 0.85rem; color: var(--ink-light); line-height: 1.2; }
 .card .description { font-size: 0.85rem; color: var(--ink-light); line-height: 1.25; }
 .card .more-link { font-size: 0.85rem; padding: 0.6rem 0; color: var(--felt); }
 .card.reference { background: var(--ivory-dark); }
@@ -243,10 +255,10 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 .card.to-reveal .value { background: var(--team1); color: var(--ink); }
 .card.flip { animation: flip 0.35s ease-out; }
 
-#game-screen[data-theme="history"] { --card-width: 9.125rem; }
-#game-screen[data-theme="history"] .card { min-height: 104px; }
-#game-screen[data-theme="history"] .name { font-size: 1.05rem; }
-#game-screen[data-theme="history"] .revealed .value { font-size: 1.4rem; line-height: 1.2; }
+#game-screen:not([data-theme="geo"]) { --card-width: 9.125rem; }
+#game-screen:not([data-theme="geo"]) .card { min-height: 104px; }
+#game-screen:not([data-theme="geo"]) .name { font-size: 1.05rem; }
+#game-screen:not([data-theme="geo"]) .revealed .value { font-size: 1.4rem; line-height: 1.2; }
 
 .slot {
     flex: none;

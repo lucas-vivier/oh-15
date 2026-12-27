@@ -17,6 +17,7 @@
         <div class="theme-chooser">
             <button class="theme-btn" data-theme="geo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></svg><b data-i18n="theme_geo"></b></button>
             <button class="theme-btn" data-theme="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3v3.5L12 12l4.5-5.5V3M7.5 21v-3.5L12 12l4.5 5.5V21M10 19h4"/></svg><b data-i18n="theme_history"></b></button>
+            <button class="theme-btn" data-theme="percentages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.5"/><circle cx="17" cy="17" r="3.5"/><path d="M19 4L5 20"/></svg><b data-i18n="theme_percentages"></b></button>
         </div>
 
         <label class="field">
@@ -29,21 +30,23 @@
             <select id="level-select"></select>
         </label>
         <p id="level-desc" class="hint"></p>
-        <label class="field">
-            <span data-i18n="teams_label"></span>
-            <select id="teams-count">
-                <option selected>2</option>
-                <option>3</option>
-            </select>
-        </label>
-        <label class="field">
-            <span data-i18n="cards_label"></span>
-            <select id="cards-count">
-                <option>3</option>
-                <option selected>5</option>
-                <option>7</option>
-            </select>
-        </label>
+        <div class="field-pair">
+            <label class="field">
+                <span data-i18n="teams_label"></span>
+                <select id="teams-count">
+                    <option selected>2</option>
+                    <option>3</option>
+                </select>
+            </label>
+            <label class="field">
+                <span data-i18n="cards_label"></span>
+                <select id="cards-count">
+                    <option>3</option>
+                    <option selected>5</option>
+                    <option>7</option>
+                </select>
+            </label>
+        </div>
 
         <button id="start-btn" class="btn btn-primary" data-i18n="start_button"></button>
         <button id="start-online-btn" class="btn btn-secondary" data-i18n="start_online_button"></button>
@@ -92,7 +95,7 @@
         </footer>
     </main>
 
-    <!-- Final question: capital or year -->
+    <!-- Final question: capital, year or percentage -->
     <dialog id="question-modal" class="modal" aria-labelledby="question-title">
         <form id="question-form" class="modal-content">
             <h2 id="question-title"></h2>

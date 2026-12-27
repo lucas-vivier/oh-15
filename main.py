@@ -147,7 +147,7 @@ async def reveal_card(req: RevealCardRequest):
 
 @app.post("/api/final-answer")
 async def final_answer(req: AnswerRequest):
-    """Answer the final question (capital or year)."""
+    """Answer the final question (capital, year or percentage)."""
     result = game.submit_final_answer(req.game_id, req.answer)
     if "error" in result:
         return JSONResponse(result, status_code=400)

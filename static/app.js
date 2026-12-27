@@ -3,7 +3,8 @@
 const POLL_INTERVAL_MS = 1000;
 const CATEGORY_SETS = {
     geo: ['basic', 'economics', 'energy', 'fun'],
-    history: ['all_periods', 'moyen_age', 'renaissance', 'xviiie', 'xixe', 'xxe']
+    history: ['all_periods', 'moyen_age', 'renaissance', 'xviiie', 'xixe', 'xxe'],
+    percentages: ['mix', 'planet', 'body', 'society', 'economy', 'daily']
 };
 
 let gameState = null;
@@ -16,7 +17,7 @@ let connectionLost = false;
 let shownOpponent = null;    // One phone only: the opponent whose hand is open
 let pollInterval = null;
 let lastRevealed = null;     // Index of the card to flip
-let theme = localStorage.getItem('theme') === 'history' ? 'history' : 'geo';
+let theme = CATEGORY_SETS[localStorage.getItem('theme')] ? localStorage.getItem('theme') : 'geo';
 let currentLanguage = localStorage.getItem('language')
     || ((navigator.language || '').startsWith('en') ? 'en' : 'fr');
 const clientId = getOrCreateClientId();
@@ -28,8 +29,10 @@ const translations = {
         subtitle: 'Classez vos cartes, bluffez, démasquez les autres.',
         theme_geo: 'Géographie',
         theme_history: 'Histoire',
+        theme_percentages: 'Pourcentages',
         set_label_geo: 'Catégories',
         set_label_history: 'Époque',
+        set_label_percentages: 'Catégories',
         set_basic: 'Basique',
         set_basic_desc: 'Population, superficie, nord/sud, est/ouest',
         set_economics: 'Économie',
@@ -45,6 +48,18 @@ const translations = {
         set_xviiie: 'XVIIIe siècle',
         set_xixe: 'XIXe siècle',
         set_xxe: 'XXe siècle',
+        set_mix: 'Mélange',
+        set_mix_desc: 'Des statistiques de tous les domaines',
+        set_planet: 'Planète',
+        set_planet_desc: 'Eau, forêts, climat, énergie, animaux',
+        set_body: 'Corps et santé',
+        set_body_desc: 'Corps humain, habitudes, médecine',
+        set_society: 'Société',
+        set_society_desc: 'Population, familles, école, vote',
+        set_economy: 'Économie',
+        set_economy_desc: 'Richesse, travail, impôts, commerce',
+        set_daily: 'Quotidien',
+        set_daily_desc: 'Logement, transports, loisirs, repas',
         level_label: 'Niveau',
         level_1: 'Facile',
         level_2: 'Moyen',
@@ -55,6 +70,9 @@ const translations = {
         level_history_1: 'Grandes dates, année à 20 ans près',
         level_history_2: 'Plus d\'événements, année à 10 ans près',
         level_history_3: 'Tous les événements, année à 5 ans près',
+        level_percentages_1: 'Ordres de grandeur connus, réponse à 15 points près',
+        level_percentages_2: 'Des chiffres plus surprenants, à 10 points près',
+        level_percentages_3: 'Toutes les cartes, réponse à 5 points près',
         teams_label: 'Équipes',
         cards_label: 'Cartes par équipe',
         start_button: 'Jouer sur ce téléphone',
@@ -94,6 +112,7 @@ const translations = {
         continue_button: 'Continuer',
         question_geo: 'Équipe {team} : quelle est la capitale ?',
         question_history: 'Équipe {team} : en quelle année ? (à {tolerance} ans près)',
+        question_percentages: 'Équipe {team} : quel pourcentage ? (à {tolerance} points près)',
         dont_know_button: 'Je ne sais pas',
         decision_title: 'Équipe {team} : acceptez-vous ?',
         accept_button: 'Accepter',
@@ -102,6 +121,7 @@ const translations = {
         replay_button: 'Rejouer',
         close_button: 'Compris !',
         more_info: 'En savoir plus',
+        source: 'Source : {source}',
         low: 'Plus petit', high: 'Plus grand',
         low_north_south: 'Sud', high_north_south: 'Nord',
         low_east_west: 'Ouest', high_east_west: 'Est',
@@ -117,8 +137,10 @@ const translations = {
         subtitle: 'Sort your cards, bluff, catch the others out.',
         theme_geo: 'Geography',
         theme_history: 'History',
+        theme_percentages: 'Percentages',
         set_label_geo: 'Categories',
         set_label_history: 'Period',
+        set_label_percentages: 'Categories',
         set_basic: 'Basic',
         set_basic_desc: 'Population, area, north/south, east/west',
         set_economics: 'Economics',
@@ -134,6 +156,18 @@ const translations = {
         set_xviiie: '18th century',
         set_xixe: '19th century',
         set_xxe: '20th century',
+        set_mix: 'Mix',
+        set_mix_desc: 'Statistics from every field',
+        set_planet: 'Planet',
+        set_planet_desc: 'Water, forests, climate, energy, animals',
+        set_body: 'Body and health',
+        set_body_desc: 'Human body, habits, medicine',
+        set_society: 'Society',
+        set_society_desc: 'Population, families, school, voting',
+        set_economy: 'Economy',
+        set_economy_desc: 'Wealth, work, taxes, trade',
+        set_daily: 'Everyday life',
+        set_daily_desc: 'Housing, transport, leisure, meals',
         level_label: 'Level',
         level_1: 'Easy',
         level_2: 'Medium',
@@ -144,6 +178,9 @@ const translations = {
         level_history_1: 'Major dates, year within 20 years',
         level_history_2: 'More events, year within 10 years',
         level_history_3: 'Every event, year within 5 years',
+        level_percentages_1: 'Familiar orders of magnitude, answer within 15 points',
+        level_percentages_2: 'More surprising figures, within 10 points',
+        level_percentages_3: 'Every card, answer within 5 points',
         teams_label: 'Teams',
         cards_label: 'Cards per team',
         start_button: 'Play on this phone',
@@ -183,6 +220,7 @@ const translations = {
         continue_button: 'Continue',
         question_geo: 'Team {team}: what is the capital?',
         question_history: 'Team {team}: what year? (within {tolerance} years)',
+        question_percentages: 'Team {team}: what percentage? (within {tolerance} points)',
         dont_know_button: 'I don\'t know',
         decision_title: 'Team {team}: do you accept?',
         accept_button: 'Accept',
@@ -191,6 +229,7 @@ const translations = {
         replay_button: 'Play again',
         close_button: 'Got it!',
         more_info: 'Read more',
+        source: 'Source: {source}',
         low: 'Smaller', high: 'Larger',
         low_north_south: 'South', high_north_south: 'North',
         low_east_west: 'West', high_east_west: 'East',
@@ -593,21 +632,21 @@ function createCard(card, { onClick = null, showDetails = false, hiddenValue = f
         div.appendChild(el);
         return el;
     };
-    // Event icons say nothing useful, so history cards only show their title
-    if (gameState.theme === 'geo') addLine('span', 'flag', card.flag);
+    if (card.flag) addLine('span', 'flag', card.flag);
     addLine('span', 'name', card.name);
+    if (card.scope) addLine('span', 'scope', card.scope);
     if (hiddenValue && card.value === undefined) addLine('span', 'value', '?');
     if (card.value !== undefined) {
         div.classList.add('revealed');
         addLine('span', 'value', cardValueText(card));
     }
     if (showDetails && card.description) addLine('span', 'description', card.description);
-    if (showDetails && card.wikipedia_url) {
-        const link = addLine('a', 'more-link', t('more_info'));
-        link.href = card.wikipedia_url;
+    if (showDetails && card.link) {
+        const link = addLine('a', 'more-link', card.source ? t('source', { source: card.source }) : t('more_info'));
+        link.href = card.link;
         link.target = '_blank';
         link.rel = 'noopener';
-        link.setAttribute('aria-label', `${t('more_info')} : ${card.name} ${t('new_tab')}`);
+        link.setAttribute('aria-label', `${link.textContent}, ${card.name} ${t('new_tab')}`);
     }
     return div;
 }
@@ -620,7 +659,14 @@ async function revealCard(index) {
 }
 
 function cardValueText(card) {
-    return gameState.theme === 'history' ? card.value : formatValue(card.value, gameState.category);
+    if (gameState.theme === 'history') return card.value;
+    if (gameState.theme === 'percentages') return `${card.value.toLocaleString(currentLanguage)}${currentLanguage === 'fr' ? '\u00a0' : ''}%`;
+    return formatValue(card.value, gameState.category);
+}
+
+// Card name on a single line, for small labels
+function cardTitle(card) {
+    return [card.flag, card.name, card.scope && `(${card.scope})`].filter(Boolean).join(' ');
 }
 
 function createSlot(index) {
@@ -681,7 +727,7 @@ function renderOpponents(team) {
     $('opponent-cards').classList.toggle('hidden', !shown);
     $('opponent-cards').replaceChildren(...(shown || []).map((card) => {
         const chip = document.createElement('span');
-        chip.textContent = gameState.theme === 'geo' ? `${card.flag} ${card.name}` : card.name;
+        chip.textContent = cardTitle(card);
         return chip;
     }));
 }
@@ -723,12 +769,12 @@ function renderModals() {
 
     const asking = phase === 'final_question' && (!isOnline || myTeam === finalPlayer);
     if (!asking) $('question-input').value = '';
-    $('question-input').inputMode = gameTheme === 'history' ? 'numeric' : 'text';
+    $('question-input').inputMode = { geo: 'text', history: 'numeric', percentages: 'decimal' }[gameTheme];
     if (asking) {
         $('question-title').textContent = t(`question_${gameTheme}`, {
-            team: finalPlayer, tolerance: gameState.year_tolerance
+            team: finalPlayer, tolerance: gameState.answer_tolerance
         });
-        $('question-card').textContent = gameTheme === 'geo' ? `${card.flag} ${card.name}` : card.name;
+        $('question-card').textContent = cardTitle(card);
     }
     toggleModal('question-modal', asking);
 

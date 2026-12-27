@@ -1,4 +1,4 @@
-"""Game logic for Oh 15% ! (geography and history themes)."""
+"""Game logic for Oh 15% ! (geography, history and percentages themes)."""
 import json
 import random
 import time
@@ -70,6 +70,7 @@ DEFAULT_CATEGORY_SETS = [
 ]
 
 EVENTS_FILE = Path(__file__).parent / "events.json"
+PERCENTAGES_FILE = Path(__file__).parent / "percentages.json"
 CONFIG_FILE = Path(__file__).parent / "categories_config.json"
 
 SUPPORTED_LANGUAGES = {"fr", "en"}
@@ -77,7 +78,12 @@ DEFAULT_LANGUAGE = "fr"
 PRESENCE_TIMEOUT_SECONDS = 6
 
 # Levels: 1 easy, 2 medium, 3 hard. Each level adds cards to the previous one.
-YEAR_TOLERANCE = {1: 20, 2: 10, 3: 5}
+ANSWER_TOLERANCE = {
+    "history": {1: 20, 2: 10, 3: 5},
+    "percentages": {1: 15, 2: 10, 3: 5},
+}
+# Two statistics less than a point apart may be placed in either order
+PERCENTAGE_MARGIN = 1
 EASY_COUNTRIES = set(
     "FR DE IT ES PT GB IE BE NL CH AT PL GR SE NO DK FI IS RU UA TR RO HU CZ US CA MX BR AR CL PE CO "
     "CN JP KR IN ID TH VN PK AU NZ EG MA DZ TN SN NG KE ZA MG CD ET CM CI SA IR IQ IL".split()
@@ -97,6 +103,15 @@ PERIOD_LABELS = {
     "xviiie": {"fr": "XVIIIe siècle", "en": "18th century"},
     "xixe": {"fr": "XIXe siècle", "en": "19th century"},
     "xxe": {"fr": "XXe siècle", "en": "20th century"},
+}
+
+PERCENTAGE_LABELS = {
+    "mix": {"fr": "Pourcentages", "en": "Percentages"},
+    "planet": {"fr": "Planète", "en": "Planet"},
+    "body": {"fr": "Corps et santé", "en": "Body and health"},
+    "society": {"fr": "Société", "en": "Society"},
+    "economy": {"fr": "Économie", "en": "Economy"},
+    "daily": {"fr": "Quotidien", "en": "Everyday life"},
 }
 
 CATEGORY_LABELS_EN = {
@@ -130,7 +145,7 @@ CATEGORY_LABELS_EN = {
 TRANSLATIONS = {
     "fr": {
         "reveal_cards": "Touchez les cartes pour les révéler",
-        "new_category": "Nouvelle catégorie : {label}",
+        "new_category": "Nouvelle catégorie : {label}.",
         "bluff_correct": "Tout était en ordre ! L'équipe {player} pioche 2 cartes.",
         "bluff_wrong": "Bien vu, l'ordre était faux ! L'équipe {player} pioche 2 cartes.",
         "order_wrong": "Mauvais ordre ! L'équipe {player} pioche 2 cartes.",
@@ -138,12 +153,14 @@ TRANSLATIONS = {
         "capital_incorrect": "Réponse : « {answer} ». La capitale est {capital}.",
         "capital_accepted": "Réponse acceptée !",
         "capital_refused": "La capitale était {capital}. L'équipe {player} pioche 2 cartes.",
-        "year_correct": "{event} : {year}. Réponse : {answer}, c'est gagné !",
-        "year_incorrect": "L'ordre est bon, mais c'était en {year} (réponse : {answer}). L'équipe {player} pioche 2 cartes."
+        "history_correct": "{card} : {value}. Réponse : {answer}, c'est gagné !",
+        "history_incorrect": "L'ordre est bon, mais c'était en {value} (réponse : {answer}). L'équipe {player} pioche 2 cartes.",
+        "percentages_correct": "{card} : {value} %. Réponse : {answer}, c'est gagné !",
+        "percentages_incorrect": "L'ordre est bon, mais c'était {value} % (réponse : {answer}). L'équipe {player} pioche 2 cartes."
     },
     "en": {
         "reveal_cards": "Tap the cards to reveal them",
-        "new_category": "New category: {label}",
+        "new_category": "New category: {label}.",
         "bluff_correct": "All in order! Team {player} draws 2 cards.",
         "bluff_wrong": "Nice catch, the order was wrong! Team {player} draws 2 cards.",
         "order_wrong": "Wrong order! Team {player} draws 2 cards.",
@@ -151,8 +168,10 @@ TRANSLATIONS = {
         "capital_incorrect": "Answer: '{answer}'. The capital is {capital}.",
         "capital_accepted": "Answer accepted!",
         "capital_refused": "The capital was {capital}. Team {player} draws 2 cards.",
-        "year_correct": "{event}: {year}. Answer: {answer}, you win!",
-        "year_incorrect": "The order is right, but it was in {year} (answer: {answer}). Team {player} draws 2 cards."
+        "history_correct": "{card}: {value}. Answer: {answer}, you win!",
+        "history_incorrect": "The order is right, but it was in {value} (answer: {answer}). Team {player} draws 2 cards.",
+        "percentages_correct": "{card}: {value}%. Answer: {answer}, you win!",
+        "percentages_incorrect": "The order is right, but it was {value}% (answer: {answer}). Team {player} draws 2 cards."
     }
 }
 
@@ -202,8 +221,9 @@ def normalize_language(language):
     return language if language in SUPPORTED_LANGUAGES else DEFAULT_LANGUAGE
 
 def get_category_label(category_id, language):
-    if category_id in PERIOD_LABELS:
-        return PERIOD_LABELS[category_id][language]
+    for theme in THEME_DECKS.values():
+        if category_id in theme["labels"]:
+            return theme["labels"][category_id][language]
     if language == "en":
         return CATEGORY_LABELS_EN.get(category_id, CATEGORY_LABELS.get(category_id, category_id))
     return CATEGORY_LABELS.get(category_id, category_id)
@@ -216,9 +236,12 @@ def translate(key, language, **params):
     if "capital_card" in params:
         card = next(c for c in COUNTRIES if c["name"] == params["capital_card"])
         params["capital"] = card["capital_en"] if language == "en" else card["capital"]
-    if "event_card" in params:
-        card = next(e for e in EVENTS if e["name"] == params["event_card"])
-        params["event"] = card["name_en"] if language == "en" else card["name"]
+    if "answered_card" in params:
+        theme = THEME_DECKS[params["theme"]]
+        card = next(c for c in theme["cards"] if c["name"] == params["answered_card"])
+        params["card"] = card["name_en"] if language == "en" else card["name"]
+        value = str(card[theme["value"]])
+        params["value"] = value if language == "en" else value.replace(".", ",")
     return template.format(**params)
 
 def set_message(game_state, key, **params):
@@ -248,14 +271,26 @@ def load_events():
     with open(EVENTS_FILE, encoding="utf-8") as f:
         return json.load(f)
 
+def load_percentages():
+    """Load percentages from JSON file."""
+    with open(PERCENTAGES_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
 COUNTRIES = load_countries()
 EVENTS = load_events()
+PERCENTAGES = load_percentages()
 CATEGORIES, CATEGORY_LABELS, CATEGORY_SETS = load_categories_config(COUNTRIES)
+
+# Themes where each card has a single value. The first label mixes every group of cards.
+THEME_DECKS = {
+    "history": {"cards": EVENTS, "labels": PERIOD_LABELS, "group": "period", "value": "year"},
+    "percentages": {"cards": PERCENTAGES, "labels": PERCENTAGE_LABELS, "group": "category", "value": "value"},
+}
 
 games = {}  # Dict of game_id -> game_state
 GAME_LIFETIME_SECONDS = 6 * 3600
 TEAM_TIMEOUT_SECONDS = 60
-MIN_EVENTS_LEFT = 5
+MIN_CARDS_LEFT = 5
 
 def pick_random_category(category_pool=None, exclude=None):
     """Pick a random category from a pool, optionally excluding one."""
@@ -310,10 +345,10 @@ def check_capital(answer, card):
         return False
     return any(levenshtein_distance(answer, name) <= (1 if len(name) <= 5 else 2) for name in correct)
 
-def check_year(answer, year, tolerance):
-    """Check if the year is within the tolerance."""
+def check_number(answer, value, tolerance):
+    """Check if a year or a percentage is within the tolerance."""
     try:
-        return abs(int(answer.strip()) - year) <= tolerance
+        return abs(float(answer.replace("%", "").replace(",", ".").strip()) - value) <= tolerance
     except ValueError:
         return False
 
@@ -324,8 +359,9 @@ def copy_cards(cards):
 
 def resolve_category_pool(theme, category_set):
     """Categories that can be drawn during the game."""
-    if theme == "history":
-        return [category_set if category_set in PERIOD_LABELS else "all_periods"]
+    if theme in THEME_DECKS:
+        labels = THEME_DECKS[theme]["labels"]
+        return [category_set if category_set in labels else next(iter(labels))]
     if category_set in CATEGORY_SETS:
         return CATEGORY_SETS[category_set]["categories"]
     return CATEGORIES
@@ -340,32 +376,35 @@ def card_level(card):
     return 2 if card["iso2"] in MEDIUM_COUNTRIES else 3
 
 
-def available_cards(game_state):
+def available_cards(game_state, needed=1):
     """Cards of the theme and level that are not in a player's hand."""
-    if game_state["theme"] == "history":
-        period = game_state["category"]
-        deck = [e for e in EVENTS if period in ("all_periods", e["period"])]
+    if game_state["theme"] in THEME_DECKS:
+        theme = THEME_DECKS[game_state["theme"]]
+        group = game_state["category"]
+        deck = [c for c in theme["cards"] if group in (next(iter(theme["labels"])), c[theme["group"]])]
     else:
         deck = COUNTRIES
     in_hand = {c["name"] for hand in game_state["hands"].values() for c in hand}
     left = [c for c in deck if c["name"] not in in_hand]
-    # A single period has few easy events: use harder ones rather than running out
+    # A single period or category has few easy cards: use harder ones rather than running out
     for level in range(game_state["level"], 4):
         cards = [c for c in left if card_level(c) <= level]
-        if len(cards) >= MIN_EVENTS_LEFT:
+        if len(cards) >= max(needed, MIN_CARDS_LEFT):
             break
     return cards
 
 
 def card_value(game_state, card):
-    """Value used to order a card: the year, or the current category."""
-    return card["year"] if game_state["theme"] == "history" else card[game_state["category"]]
+    """Value used to order a card: the year, the percentage, or the current category."""
+    theme = THEME_DECKS.get(game_state["theme"])
+    return card[theme["value"] if theme else game_state["category"]]
 
 
 def is_order_correct(game_state):
     """Check that the board is in ascending order (ties are valid)."""
+    margin = PERCENTAGE_MARGIN if game_state["theme"] == "percentages" else 0
     values = [card_value(game_state, c) for c in game_state["board"]]
-    return all(a <= b + 0.0001 for a, b in zip(values, values[1:]))
+    return all(max(values[:i + 1]) <= value + margin + 0.0001 for i, value in enumerate(values))
 
 
 def remove_old_games():
@@ -394,7 +433,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
 
     cards_per_player = max(3, min(cards_per_player, 10))
     teams_count = 3 if teams_count == 3 else 2
-    theme = "history" if theme == "history" else "geo"
+    theme = theme if theme in THEME_DECKS else "geo"
     category_pool = resolve_category_pool(theme, category_set)
     previous = games.get(game_id, {})
     if not previous:
@@ -406,7 +445,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         "theme": theme,
         "category": pick_random_category(category_pool),
         "category_pool": category_pool,
-        "category_set": category_set if category_set in CATEGORY_SETS or category_set in PERIOD_LABELS else None,
+        "category_set": category_set if category_set in CATEGORY_SETS or category_set in category_pool else None,
         "cards_per_player": cards_per_player,
         "level": max(1, min(level, 3)),
         "hands": {team: [] for team in range(1, teams_count + 1)},
@@ -488,8 +527,8 @@ def get_state(game_id, client_id=None):
         return {
             "id": card["name"],
             "name": name or card["name"],
-            # A period icon would give the date away when all periods are mixed
-            "flag": "📜" if game_state["category"] == "all_periods" else card["flag"],
+            "flag": card["flag"] if game_state["theme"] == "geo" else None,
+            "scope": card.get("scope_en") if language == "en" else card.get("scope"),
             "is_reference": card.get("is_reference", False),
             "revealed": show_all or card.get("revealed", False)
         }
@@ -498,10 +537,13 @@ def get_state(game_id, client_id=None):
         result = public_card(card)
         if result["revealed"]:
             result["value"] = card_value(game_state, card)
-            # Descriptions and links are only available in French
-            if game_state["theme"] == "history" and language == "fr":
-                result["description"] = card["description"]
-                result["wikipedia_url"] = card["wikipedia_url"]
+            # Descriptions and Wikipedia links are only available in French
+            if language == "fr":
+                result["description"] = card.get("description")
+                result["link"] = card.get("wikipedia_url")
+            if "source_url" in card:
+                result["link"] = card["source_url"]
+                result["source"] = card["source"]
         return result
 
     def hand_card(card):
@@ -518,7 +560,7 @@ def get_state(game_id, client_id=None):
             and len(game_state["category_pool"]) > 1,
         "cards_per_player": game_state["cards_per_player"],
         "level": game_state["level"],
-        "year_tolerance": YEAR_TOLERANCE[game_state["level"]],
+        "answer_tolerance": ANSWER_TOLERANCE.get(game_state["theme"], {}).get(game_state["level"]),
         "teams_count": len(game_state["hands"]),
         "hands": {team: [hand_card(c) for c in hand] for team, hand in game_state["hands"].items()},
         "board": [board_card(c) for c in game_state["board"]],
@@ -636,8 +678,8 @@ def validate_placement(game_id):
     if len(cards) == 0:
         game_state["final_player"] = player
         game_state["final_card"] = card
-        if game_state["theme"] == "history":
-            # Ask for the year before the reveal, which would give the answer away
+        if game_state["theme"] in THEME_DECKS:
+            # Ask for the value before the reveal, which would give the answer away
             game_state["phase"] = "final_question"
             clear_message(game_state)
         else:
@@ -755,13 +797,16 @@ def check_final_validation_result(game_id):
         game_state["phase"] = "final_question"
         clear_message(game_state)
     else:
+        theme = game_state["theme"]
         answer = game_state["final_answer"]
-        if check_year(answer, card["year"], YEAR_TOLERANCE[game_state["level"]]):
+        tolerance = ANSWER_TOLERANCE[theme][game_state["level"]]
+        result = "incorrect"
+        if check_number(answer, card_value(game_state, card), tolerance):
+            result = "correct"
             game_state["phase"] = "game_over"
             game_state["winner"] = player
-            set_message(game_state, "year_correct", event_card=card["name"], year=card["year"], answer=answer)
-        else:
-            set_message(game_state, "year_incorrect", year=card["year"], answer=answer or "—", player=player)
+        set_message(game_state, f"{theme}_{result}", theme=theme, answered_card=card["name"],
+                    answer=answer or "—", player=player)
 
     return get_state(game_id)
 
@@ -803,8 +848,8 @@ def continue_after_bluff(game_id):
 def draw_new_cards(game_id, player, count):
     """Draw new cards for a player, as long as some are left."""
     game_state = games[game_id]
-    available = available_cards(game_state)
     # Always leave one card for the board
+    available = available_cards(game_state, needed=count + 1)
     drawn = random.sample(available, max(0, min(count, len(available) - 1)))
     game_state["hands"][player].extend(copy_cards(drawn))
 
@@ -831,7 +876,7 @@ def start_new_round(game_id, starting_player):
 
 
 def submit_final_answer(game_id, answer):
-    """Answer the final question: a capital or a year."""
+    """Answer the final question: a capital, a year or a percentage."""
     if game_id not in games:
         return {"error": "No game in progress"}
 
@@ -845,7 +890,7 @@ def submit_final_answer(game_id, answer):
     game_state["final_answer"] = answer
     card = game_state["final_card"]
 
-    if game_state["theme"] == "history":
+    if game_state["theme"] in THEME_DECKS:
         game_state["phase"] = "final_validation"
         set_message(game_state, "reveal_cards")
     elif check_capital(answer, card):
