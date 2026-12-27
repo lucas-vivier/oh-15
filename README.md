@@ -1,6 +1,6 @@
 # Oh 15% !
 
-A bluffing card game for two teams. Sort countries by population, area, latitude... or historical events by date, and call the bluff when the other team gets it wrong. In French and English.
+A bluffing card game for two or three teams. Sort countries by population, area, latitude... or historical events by date, and call the bluff when the others get it wrong. In French and English.
 
 The full rules are in [rules_en.md](rules_en.md).
 
@@ -19,7 +19,7 @@ python3 -m venv .venv
 
 Then open http://localhost:8000
 
-**On two phones:** choose "Play on two phones". The game shows the address to open on the other phone and a 4-letter code. On the online site, any internet connection works. When the game runs on your computer, both phones must be on the same Wi-Fi as it. If the page does not open, check that the computer's firewall accepts incoming connections.
+**On several phones:** choose "One phone per team". The game shows the address to open on the other phones and a 4-letter code. On the online site, any internet connection works. When the game runs on your computer, all the phones must be on the same Wi-Fi as it. If the page does not open, check that the computer's firewall accepts incoming connections.
 
 ## Data Generation
 

@@ -15,6 +15,7 @@
     --bluff: #ff7a3d;
     --team1: #f6cf5b;
     --team2: #a5d3ee;
+    --team3: #f0b6dc;
     --card-width: 6.75rem;
 }
 
@@ -143,11 +144,12 @@ select { appearance: none; padding-right: 2rem; background: var(--felt-dark) url
 
 [data-team="1"] { --team: var(--team1); }
 [data-team="2"] { --team: var(--team2); }
+[data-team="3"] { --team: var(--team3); }
 
-#opponent-btn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 0.75rem; }
-#opponent-btn b { color: var(--team); }
-#opponent-btn:disabled { cursor: default; }
-#opponent-btn:not(:disabled) > :last-child { text-decoration: underline; text-underline-offset: 4px; }
+.opponent-btn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 0.75rem; }
+.opponent-btn b { color: var(--team); }
+.opponent-btn:disabled { cursor: default; }
+.opponent-btn:not(:disabled) > :last-child { text-decoration: underline; text-underline-offset: 4px; }
 .card-backs { display: flex; padding-left: 6px; }
 .card-backs i {
     width: 17px;

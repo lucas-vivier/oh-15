@@ -136,7 +136,7 @@ TRANSLATIONS = {
         "order_wrong": "Mauvais ordre ! L'équipe {player} pioche 2 cartes.",
         "capital_correct": "{capital}, c'est la bonne capitale !",
         "capital_incorrect": "Réponse : « {answer} ». La capitale est {capital}.",
-        "capital_accepted": "Réponse acceptée par l'adversaire !",
+        "capital_accepted": "Réponse acceptée !",
         "capital_refused": "La capitale était {capital}. L'équipe {player} pioche 2 cartes.",
         "year_correct": "{event} : {year}. Réponse : {answer}, c'est gagné !",
         "year_incorrect": "L'ordre est bon, mais c'était en {year} (réponse : {answer}). L'équipe {player} pioche 2 cartes."
@@ -149,7 +149,7 @@ TRANSLATIONS = {
         "order_wrong": "Wrong order! Team {player} draws 2 cards.",
         "capital_correct": "{capital} is the right capital!",
         "capital_incorrect": "Answer: '{answer}'. The capital is {capital}.",
-        "capital_accepted": "The opponent accepted the answer!",
+        "capital_accepted": "Answer accepted!",
         "capital_refused": "The capital was {capital}. Team {player} draws 2 cards.",
         "year_correct": "{event}: {year}. Answer: {answer}, you win!",
         "year_incorrect": "The order is right, but it was in {year} (answer: {answer}). Team {player} draws 2 cards."
@@ -347,7 +347,7 @@ def available_cards(game_state):
         deck = [e for e in EVENTS if period in ("all_periods", e["period"])]
     else:
         deck = COUNTRIES
-    in_hand = {c["name"] for c in game_state["player1_cards"] + game_state["player2_cards"]}
+    in_hand = {c["name"] for hand in game_state["hands"].values() for c in hand}
     left = [c for c in deck if c["name"] not in in_hand]
     # A single period has few easy events: use harder ones rather than running out
     for level in range(game_state["level"], 4):
@@ -383,7 +383,8 @@ def new_game_id():
             return code
 
 
-def new_game(cards_per_player=5, language=None, game_id=None, category_set=None, theme="geo", level=1, client_id=None):
+def new_game(cards_per_player=5, language=None, game_id=None, category_set=None, theme="geo", level=1, teams_count=2,
+             client_id=None):
     """Start a new game, or restart game_id while keeping its teams."""
     if game_id and game_id not in games:
         return {"error": "No game in progress"}
@@ -392,6 +393,7 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         return get_state(game_id, client_id)
 
     cards_per_player = max(3, min(cards_per_player, 10))
+    teams_count = 3 if teams_count == 3 else 2
     theme = "history" if theme == "history" else "geo"
     category_pool = resolve_category_pool(theme, category_set)
     previous = games.get(game_id, {})
@@ -407,10 +409,10 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
         "category_set": category_set if category_set in CATEGORY_SETS or category_set in PERIOD_LABELS else None,
         "cards_per_player": cards_per_player,
         "level": max(1, min(level, 3)),
-        "player1_cards": [],
-        "player2_cards": [],
+        "hands": {team: [] for team in range(1, teams_count + 1)},
         "board": [],
-        "current_player": 1,
+        # The last winner plays last, as starting is a small advantage
+        "current_player": previous["winner"] % teams_count + 1 if previous else 1,
         # playing, placing, bluff_reveal, bluff_result, final_question, final_validation,
         # final_validation_result, capital_validation, game_over
         "phase": "playing",
@@ -429,16 +431,26 @@ def new_game(cards_per_player=5, language=None, game_id=None, category_set=None,
     }
 
     games[game_id] = game_state
-    draw_new_cards(game_id, 1, cards_per_player)
-    draw_new_cards(game_id, 2, cards_per_player)
+    for team in game_state["hands"]:
+        draw_new_cards(game_id, team, cards_per_player)
     place_reference_card(game_state)
     return get_state(game_id, client_id)
 
+def next_team(game_state, team):
+    """The team that plays after this one."""
+    return team % len(game_state["hands"]) + 1
+
+
+def previous_team(game_state, team):
+    """The team that played before this one."""
+    return (team - 2) % len(game_state["hands"]) + 1
+
+
 def join_team(game_state, client_id, now):
-    """Give a phone the free team, or the one of a phone that has been gone for a while."""
+    """Give a phone a free team, or the one of a phone that has been gone for a while."""
     teams = game_state["teams"]
-    if len(teams) < 2:
-        teams[client_id] = 2
+    if len(teams) < len(game_state["hands"]):
+        teams[client_id] = len(teams) + 1
         return
     for other, team in teams.items():
         if now - game_state["presence"].get(other, 0) > TEAM_TIMEOUT_SECONDS:
@@ -456,7 +468,7 @@ def get_state(game_id, client_id=None):
     language = game_state["language"]
     phase = game_state["phase"]
 
-    # Online: each phone plays one team, the second one to connect gets team 2
+    # Online: each phone plays one team, in the order they connect
     now = time.time()
     game_state["last_seen"] = now
     teams = game_state["teams"]
@@ -465,9 +477,8 @@ def get_state(game_id, client_id=None):
         presence[client_id] = now
         if client_id not in teams:
             join_team(game_state, client_id, now)
-    other_present = any(
-        cid != client_id and cid in teams and now - ts <= PRESENCE_TIMEOUT_SECONDS
-        for cid, ts in presence.items()
+    teams_present = sorted(
+        team for cid, team in teams.items() if now - presence.get(cid, 0) <= PRESENCE_TIMEOUT_SECONDS
     )
 
     show_all = phase in ("bluff_result", "final_validation_result", "capital_validation", "game_over")
@@ -508,8 +519,8 @@ def get_state(game_id, client_id=None):
         "cards_per_player": game_state["cards_per_player"],
         "level": game_state["level"],
         "year_tolerance": YEAR_TOLERANCE[game_state["level"]],
-        "player1_cards": [hand_card(c) for c in game_state["player1_cards"]],
-        "player2_cards": [hand_card(c) for c in game_state["player2_cards"]],
+        "teams_count": len(game_state["hands"]),
+        "hands": {team: [hand_card(c) for c in hand] for team, hand in game_state["hands"].items()},
         "board": [board_card(c) for c in game_state["board"]],
         "current_player": game_state["current_player"],
         "phase": phase,
@@ -517,11 +528,13 @@ def get_state(game_id, client_id=None):
         "pending_card": hand_card(game_state["pending_card"]) if game_state["pending_card"] else None,
         "pending_position": game_state["pending_position"],
         "final_player": game_state["final_player"],
+        # The next team accepts or refuses an approximate capital
+        "deciding_team": next_team(game_state, game_state["final_player"]) if phase == "capital_validation" else None,
         "final_card": hand_card(game_state["final_card"]) if game_state["final_card"] else None,
         "message": " ".join(translate(p["key"], language, **p["params"]) for p in parts) or None,
         "language": language,
         "my_team": teams.get(client_id),
-        "other_present": other_present
+        "teams_present": teams_present
     }
 
 def change_category(game_id):
@@ -563,7 +576,7 @@ def play_card(game_id, player, card_name):
     if game_state["current_player"] != player:
         return {"error": "Not your turn"}
 
-    cards = game_state[f"player{player}_cards"]
+    cards = game_state["hands"][player]
     card = next((c for c in cards if c["name"] == card_name), None)
 
     if card is None:
@@ -619,7 +632,7 @@ def validate_placement(game_id):
     game_state["pending_position"] = None
 
     # Check for win condition (last card played)
-    cards = game_state[f"player{player}_cards"]
+    cards = game_state["hands"][player]
     if len(cards) == 0:
         game_state["final_player"] = player
         game_state["final_card"] = card
@@ -632,8 +645,7 @@ def validate_placement(game_id):
             set_message(game_state, "reveal_cards")
         return get_state(game_id)
 
-    # Switch player
-    game_state["current_player"] = 2 if player == 1 else 1
+    game_state["current_player"] = next_team(game_state, player)
     game_state["phase"] = "playing"
     clear_message(game_state)
 
@@ -653,7 +665,7 @@ def cancel_placement(game_id):
     card = game_state["pending_card"]
 
     # Return card to hand
-    game_state[f"player{player}_cards"].append(card)
+    game_state["hands"][player].append(card)
     game_state["pending_card"] = None
     game_state["pending_position"] = None
     game_state["phase"] = "playing"
@@ -720,7 +732,8 @@ def check_bluff_result(game_id):
         loser = caller
         set_message(game_state, "bluff_correct", player=loser)
     else:
-        loser = 2 if caller == 1 else 1
+        # The team that just played should have called the bluff itself
+        loser = previous_team(game_state, caller)
         set_message(game_state, "bluff_wrong", player=loser)
 
     # Wait for the players to click continue
@@ -766,7 +779,7 @@ def continue_after_final_validation(game_id):
     player = game_state["final_player"]
     clear_message(game_state)
     draw_new_cards(game_id, player, 2)
-    start_new_round(game_id, 2 if player == 1 else 1)
+    start_new_round(game_id, next_team(game_state, player))
     return get_state(game_id)
 
 
@@ -793,7 +806,7 @@ def draw_new_cards(game_id, player, count):
     available = available_cards(game_state)
     # Always leave one card for the board
     drawn = random.sample(available, max(0, min(count, len(available) - 1)))
-    game_state[f"player{player}_cards"].extend(copy_cards(drawn))
+    game_state["hands"][player].extend(copy_cards(drawn))
 
 
 def place_reference_card(game_state):
@@ -840,7 +853,7 @@ def submit_final_answer(game_id, answer):
         game_state["winner"] = game_state["final_player"]
         set_message(game_state, "capital_correct", capital_card=card["name"])
     else:
-        # The opponent may accept a close answer
+        # The next team may accept a close answer
         game_state["phase"] = "capital_validation"
         set_message(game_state, "capital_incorrect", answer=answer or "—", capital_card=card["name"])
 
@@ -848,7 +861,7 @@ def submit_final_answer(game_id, answer):
 
 
 def validate_capital_decision(game_id, accepted):
-    """Opponent decides if the capital answer is acceptable."""
+    """The next team decides if the capital answer is acceptable."""
     if game_id not in games:
         return {"error": "No game in progress"}
 
@@ -867,6 +880,6 @@ def validate_capital_decision(game_id, accepted):
         # The board is already revealed, so start a new round
         set_message(game_state, "capital_refused", capital_card=game_state["final_card"]["name"], player=player)
         draw_new_cards(game_id, player, 2)
-        start_new_round(game_id, 2 if player == 1 else 1)
+        start_new_round(game_id, next_team(game_state, player))
 
     return get_state(game_id)

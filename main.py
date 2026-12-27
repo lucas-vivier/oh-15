@@ -48,7 +48,7 @@ class PositionRequest(BaseModel):
 
 class CapitalDecisionRequest(BaseModel):
     game_id: str
-    accepted: bool  # True if opponent accepts the answer
+    accepted: bool  # True if the next team accepts the answer
 
 
 class RevealCardRequest(BaseModel):
@@ -60,6 +60,7 @@ class NewGameRequest(BaseModel):
     cards_per_player: int = 5
     theme: str = "geo"
     level: int = 1
+    teams_count: int = 2
     client_id: Optional[str] = None
     language: Optional[str] = None
     game_id: Optional[str] = None
@@ -182,7 +183,7 @@ async def cancel_placement(req: GameRequest):
 
 @app.post("/api/capital-decision")
 async def capital_decision(req: CapitalDecisionRequest):
-    """Opponent decides if capital answer is acceptable."""
+    """The next team decides if the capital answer is acceptable."""
     result = game.validate_capital_decision(req.game_id, req.accepted)
     if "error" in result:
         return JSONResponse(result, status_code=400)

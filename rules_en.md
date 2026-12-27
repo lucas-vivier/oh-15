@@ -1,7 +1,8 @@
 # Rules
 
 ## Goal
-Be the first team to play all your cards.
+Be the first team to play all your cards. Two or three teams can play, with one person or more in each.
+With three teams, 5 cards are enough. With 7, the game is about one and a half times longer.
 
 ## On your turn
 Place a card in the right spot: smallest to largest in geography, oldest to most recent in history.
@@ -13,14 +14,16 @@ Easy: the best-known cards. Medium and hard add more.
 
 ## Bluff!
 Think the order is wrong? Call the bluff instead of playing, then reveal the cards.
-Wrong order: the other team draws 2 cards. Right order: you do.
-Every card counts, even your own. A new round then starts.
+Wrong order: the team that played just before you draws 2 cards. Right order: you do.
+Every card counts, even your own: before you play, check the others' cards too.
+The team that drew cards starts the next round.
 
 ## Winning
 When you play your last card, the order must be right and you must answer a question.
-Geography: the country's capital. The other team may accept a close answer.
+Geography: the country's capital. The next team may accept a close answer.
 History: the year of the event, within 20 years on easy, 10 on medium, 5 on hard.
-If you get it wrong, you draw 2 cards.
+If you get it wrong, you draw 2 cards and the next team starts a new round.
+When you play again, the winning team plays last.
 
 ## Sources
 Geography: World Bank and REST Countries. History: Wikipedia.

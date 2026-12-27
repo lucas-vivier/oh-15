@@ -11,9 +11,9 @@ let gameId = null;
 let isLoading = false;
 let isOnline = false;
 let myTeam = null;           // Online only: the team played on this phone
-let otherPresent = false;    // Online only: is the other phone connected?
+let teamsPresent = [];       // Online only: the teams whose phone is connected
 let connectionLost = false;
-let opponentVisible = false;
+let shownOpponent = null;    // One phone only: the opponent whose hand is open
 let pollInterval = null;
 let lastRevealed = null;     // Index of the card to flip
 let theme = localStorage.getItem('theme') === 'history' ? 'history' : 'geo';
@@ -25,7 +25,7 @@ const $ = (id) => document.getElementById(id);
 
 const translations = {
     fr: {
-        subtitle: 'Classez vos cartes, bluffez, démasquez l\'autre équipe.',
+        subtitle: 'Classez vos cartes, bluffez, démasquez les autres.',
         theme_geo: 'Géographie',
         theme_history: 'Histoire',
         set_label_geo: 'Catégories',
@@ -55,15 +55,16 @@ const translations = {
         level_history_1: 'Grandes dates, année à 20 ans près',
         level_history_2: 'Plus d\'événements, année à 10 ans près',
         level_history_3: 'Tous les événements, année à 5 ans près',
+        teams_label: 'Équipes',
         cards_label: 'Cartes par équipe',
         start_button: 'Jouer sur ce téléphone',
-        start_online_button: 'Jouer à deux téléphones',
+        start_online_button: 'Un téléphone par équipe',
         join_placeholder: 'Code reçu',
         join_button: 'Rejoindre',
         join_error: 'Partie introuvable. Vérifiez le code.',
         network_error: 'Connexion au jeu impossible. Réessayez.',
         game_lost: 'Cette partie n\'existe plus. Lancez-en une nouvelle.',
-        game_full: 'Les deux équipes sont prises. Réessayez dans une minute.',
+        game_full: 'Toutes les équipes sont prises. Réessayez dans une minute.',
         leave_confirm: 'Quitter la partie en cours ?',
         new_tab: '(nouvel onglet)',
         board_label: 'Cartes posées',
@@ -71,8 +72,8 @@ const translations = {
         slot_end: 'Placer à la fin',
         placed_before: '{card} est avant {next}.',
         placed_end: '{card} est à la fin.',
-        online_on: 'Code {code}, autre équipe connectée',
-        online_off: 'Code {code}, autre équipe non connectée',
+        online_status: 'Code {code}, équipes connectées : {n} sur {total}',
+        team_away: 'L\'équipe {team} n\'est pas connectée. Code : {code}',
         home_title: 'Retour au menu',
         rules_title: 'Règles',
         change_category_title: 'Changer de catégorie',
@@ -105,15 +106,15 @@ const translations = {
         low_north_south: 'Sud', high_north_south: 'Nord',
         low_east_west: 'Ouest', high_east_west: 'Est',
         low_history: 'Plus ancien', high_history: 'Plus récent',
-        invite_title: 'Invitez l\'autre équipe',
-        invite_open: 'Sur l\'autre téléphone, ouvrez :',
-        invite_open_local: 'Sur l\'autre téléphone, connecté au même Wi-Fi, ouvrez :',
+        invite_title: 'Invitez les autres équipes',
+        invite_open: 'Sur chaque autre téléphone, ouvrez :',
+        invite_open_local: 'Sur chaque autre téléphone, connecté au même Wi-Fi, ouvrez :',
         invite_code: 'puis entrez ce code :',
         invite_copy: 'Copier le lien',
         invite_copied: 'Lien copié !'
     },
     en: {
-        subtitle: 'Sort your cards, bluff, catch the other team out.',
+        subtitle: 'Sort your cards, bluff, catch the others out.',
         theme_geo: 'Geography',
         theme_history: 'History',
         set_label_geo: 'Categories',
@@ -143,15 +144,16 @@ const translations = {
         level_history_1: 'Major dates, year within 20 years',
         level_history_2: 'More events, year within 10 years',
         level_history_3: 'Every event, year within 5 years',
+        teams_label: 'Teams',
         cards_label: 'Cards per team',
         start_button: 'Play on this phone',
-        start_online_button: 'Play on two phones',
+        start_online_button: 'One phone per team',
         join_placeholder: 'Game code',
         join_button: 'Join',
         join_error: 'Game not found. Check the code.',
         network_error: 'Cannot reach the game. Try again.',
         game_lost: 'This game no longer exists. Start a new one.',
-        game_full: 'Both teams are taken. Try again in a minute.',
+        game_full: 'All the teams are taken. Try again in a minute.',
         leave_confirm: 'Leave the current game?',
         new_tab: '(new tab)',
         board_label: 'Cards on the board',
@@ -159,8 +161,8 @@ const translations = {
         slot_end: 'Place at the end',
         placed_before: '{card} is before {next}.',
         placed_end: '{card} is at the end.',
-        online_on: 'Code {code}, other team connected',
-        online_off: 'Code {code}, other team not connected',
+        online_status: 'Code {code}, teams connected: {n} of {total}',
+        team_away: 'Team {team} is not connected. Code: {code}',
         home_title: 'Back to menu',
         rules_title: 'Rules',
         change_category_title: 'Change category',
@@ -193,9 +195,9 @@ const translations = {
         low_north_south: 'South', high_north_south: 'North',
         low_east_west: 'West', high_east_west: 'East',
         low_history: 'Older', high_history: 'More recent',
-        invite_title: 'Invite the other team',
-        invite_open: 'On the other phone, open:',
-        invite_open_local: 'On the other phone, on the same Wi-Fi, open:',
+        invite_title: 'Invite the other teams',
+        invite_open: 'On each other phone, open:',
+        invite_open_local: 'On each other phone, on the same Wi-Fi, open:',
         invite_code: 'then enter this code:',
         invite_copy: 'Copy the link',
         invite_copied: 'Link copied!'
@@ -320,17 +322,21 @@ async function poll() {
         $('start-message').textContent = t('game_full');
         return;
     }
-    // Who is connected only changes the code button, so that the player keeps their place
-    const content = (game) => JSON.stringify({ ...game, my_team: 0, other_present: 0 });
+    // Who is connected only changes the code button and the status, so that the player keeps their place
+    const content = (game) => JSON.stringify({ ...game, my_team: 0, teams_present: 0 });
     const changed = content(state) !== content(before) || connectionLost;
-    if (state.other_present && !otherPresent) toggleModal('invite-modal', false);
+    const complete = (teams) => teams.length === state.teams_count;
+    if (complete(state.teams_present) && !complete(teamsPresent)) toggleModal('invite-modal', false);
+    const presenceChanged = String(state.teams_present) !== String(teamsPresent);
     myTeam = state.my_team;
-    otherPresent = state.other_present;
+    teamsPresent = state.teams_present;
     renderOnlineButton();
     if (changed) {
         gameState = state;
         render();
         restoreFocus();
+    } else if (presenceChanged) {
+        $('status').textContent = getStatusText(myTeam === gameState.current_player);
     }
 }
 
@@ -341,8 +347,8 @@ function openGame(state, online) {
     gameId = state.game_id;
     isOnline = online;
     myTeam = online ? state.my_team : null;
-    otherPresent = state.other_present;
-    opponentVisible = false;
+    teamsPresent = state.teams_present;
+    shownOpponent = null;
     // Online games keep their code in the URL, so that they can be shared and reloaded
     history.replaceState({}, '', online ? `?join=${gameId}` : '/');
     $('start-screen').classList.add('hidden');
@@ -357,6 +363,7 @@ async function startGame(online) {
     const state = await api('new-game', {
         theme,
         category_set: $('category-set-select').value,
+        teams_count: Number($('teams-count').value),
         cards_per_player: Number($('cards-count').value),
         level: Number($('level-select').value),
         language: currentLanguage,
@@ -372,6 +379,7 @@ async function restartGame() {
     await act('new-game', {
         theme: gameState.theme,
         category_set: gameState.category_set,
+        teams_count: gameState.teams_count,
         cards_per_player: gameState.cards_per_player,
         level: gameState.level,
         language: gameState.language
@@ -661,11 +669,26 @@ function renderBoard(canPlay) {
     $('axis-high').textContent = t(`high${axis}`);
 }
 
-function renderOpponent(team) {
-    const cards = gameState[`player${team}_cards`];
+// The other teams, in the order they play
+function renderOpponents(team) {
+    const buttons = [...document.querySelectorAll('.opponent-btn')];
+    const count = gameState.teams_count;
+    buttons.forEach((btn, i) => {
+        btn.classList.toggle('hidden', i > count - 2);
+        if (i <= count - 2) renderOpponent(btn, (team + i) % count + 1, i === shownOpponent);
+    });
+    const shown = isOnline ? undefined : gameState.hands[buttons[shownOpponent]?.dataset.team];
+    $('opponent-cards').classList.toggle('hidden', !shown);
+    $('opponent-cards').replaceChildren(...(shown || []).map((card) => {
+        const chip = document.createElement('span');
+        chip.textContent = gameState.theme === 'geo' ? `${card.flag} ${card.name}` : card.name;
+        return chip;
+    }));
+}
+
+function renderOpponent(btn, team, open) {
+    const cards = gameState.hands[team];
     const count = cards.length === 1 ? t('card_left') : t('cards_left', { n: cards.length });
-    // On two phones, the opponent's hand stays on their phone
-    const canShow = !isOnline;
     const name = document.createElement('b');
     name.textContent = t('team', { team });
     const backs = document.createElement('span');
@@ -673,31 +696,30 @@ function renderOpponent(team) {
     backs.append(...cards.map(() => document.createElement('i')));
     const total = document.createElement('span');
     total.textContent = count;
-    $('opponent-btn').replaceChildren(name, backs, total);
-    $('opponent-btn').setAttribute('aria-expanded', canShow && opponentVisible);
-    $('opponent-btn').disabled = !canShow;
-    $('opponent-btn').dataset.team = team;
-    $('opponent-cards').classList.toggle('hidden', !canShow || !opponentVisible);
-    $('opponent-cards').replaceChildren(...cards.map((card) => {
-        const chip = document.createElement('span');
-        chip.textContent = gameState.theme === 'geo' ? `${card.flag} ${card.name}` : card.name;
-        return chip;
-    }));
+    btn.replaceChildren(name, backs, total);
+    btn.setAttribute('aria-expanded', open);
+    btn.disabled = isOnline;  // With one phone per team, each hand stays on its phone
+    btn.dataset.team = team;
 }
 
 function getStatusText(canPlay) {
     const { phase, message, current_player: current, final_player: finalPlayer } = gameState;
-    const waitFor = (key, team) => (isOnline && team !== myTeam ? t(key, { team }) : '');
-    if (phase === 'placing') return canPlay ? t('place_card') : t('waiting_turn', { team: current });
+    const waitFor = (key, team) => {
+        if (!isOnline || team === myTeam) return '';
+        return teamsPresent.includes(team) ? t(key, { team }) : t('team_away', { team, code: gameId });
+    };
+    if (phase === 'placing') return canPlay ? t('place_card') : waitFor('waiting_turn', current);
     if (phase === 'final_question') return waitFor('waiting_answer', finalPlayer);
-    if (phase === 'capital_validation') return waitFor('waiting_decision', 3 - finalPlayer);
+    if (phase === 'capital_validation') return waitFor('waiting_decision', gameState.deciding_team);
     if (phase !== 'playing') return message;
-    const key = !canPlay ? 'waiting_turn' : gameState.board.length > 1 ? 'your_turn_bluff' : 'your_turn';
-    return [message, t(key, { team: current })].filter(Boolean).join(' ');
+    const turn = canPlay ? t(gameState.board.length > 1 ? 'your_turn_bluff' : 'your_turn', { team: current })
+        : waitFor('waiting_turn', current);
+    return [message, turn].filter(Boolean).join(' ');
 }
 
 function renderModals() {
     const { phase, theme: gameTheme, final_player: finalPlayer, final_card: card, message, winner } = gameState;
+    const decidingTeam = gameState.deciding_team;
 
     const asking = phase === 'final_question' && (!isOnline || myTeam === finalPlayer);
     if (!asking) $('question-input').value = '';
@@ -710,9 +732,9 @@ function renderModals() {
     }
     toggleModal('question-modal', asking);
 
-    const deciding = phase === 'capital_validation' && (!isOnline || myTeam === 3 - finalPlayer);
+    const deciding = phase === 'capital_validation' && (!isOnline || myTeam === decidingTeam);
     if (deciding) {
-        $('decision-title').textContent = t('decision_title', { team: 3 - finalPlayer });
+        $('decision-title').textContent = t('decision_title', { team: decidingTeam });
         $('decision-text').textContent = message;
     }
     toggleModal('decision-modal', deciding);
@@ -725,9 +747,10 @@ function renderModals() {
 }
 
 function renderOnlineButton() {
-    const label = t(otherPresent ? 'online_on' : 'online_off', { code: gameId });
+    const { teams_count: total } = gameState;
+    const label = t('online_status', { code: gameId, n: teamsPresent.length, total });
     $('online-btn').classList.toggle('hidden', !isOnline);
-    $('online-btn').classList.toggle('connected', otherPresent);
+    $('online-btn').classList.toggle('connected', teamsPresent.length === total);
     $('online-btn').textContent = gameId;
     $('online-btn').title = label;
     $('online-btn').setAttribute('aria-label', label);
@@ -739,7 +762,7 @@ function render() {
     document.querySelectorAll('.error').forEach((el) => { el.textContent = ''; });
     const { phase, current_player: current } = gameState;
     const canPlay = !isOnline || myTeam === current;
-    // One phone: the team whose turn it is. Two phones: always this phone's team.
+    // One phone: the team whose turn it is. One phone per team: always this phone's team.
     const team = isOnline ? (myTeam || 1) : current;
 
     $('game-screen').dataset.theme = gameState.theme;
@@ -747,14 +770,14 @@ function render() {
     $('change-category-btn').classList.toggle('hidden', !gameState.can_change_category || !canPlay);
     renderOnlineButton();
 
-    renderOpponent(3 - team);
+    renderOpponents(team);
     renderBoard(canPlay);
 
     const active = phase === 'playing' && canPlay;
     $('hand-area').dataset.team = team;
     $('hand-area').classList.toggle('active', active);
     $('hand-label').textContent = isOnline ? `${t('team_you')} (${team})` : t('team', { team });
-    $('hand-cards').replaceChildren(...gameState[`player${team}_cards`].map((card) => createCard(card, {
+    $('hand-cards').replaceChildren(...gameState.hands[team].map((card) => createCard(card, {
         onClick: active ? () => act('play-card', { player: current, card_name: card.id }) : null
     })));
 
@@ -819,9 +842,11 @@ $('close-rules-btn').addEventListener('click', () => toggleModal('rules-modal', 
 $('online-btn').addEventListener('click', showInvite);
 $('invite-close-btn').addEventListener('click', () => toggleModal('invite-modal', false));
 $('invite-copy-btn').addEventListener('click', copyInviteLink);
-$('opponent-btn').addEventListener('click', () => {
-    opponentVisible = !opponentVisible;
-    render();
+document.querySelectorAll('.opponent-btn').forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+        shownOpponent = shownOpponent === i ? null : i;
+        render();
+    });
 });
 
 $('change-category-btn').addEventListener('click', () => act('change-category'));
